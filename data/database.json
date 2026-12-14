@@ -1,6 +1,46 @@
 {
   "users": [
     {
+      "_id": "usr_6f9e5df8-23e",
+      "username": "sakura",
+      "password": "$2b$10$MeaL4A9OnzmmKvNrssdj/uUsgqjxVWW0K7QQqfemebTftCH.KulXa",
+      "role": "student",
+      "name": "sakurasuki",
+      "sport": "Football",
+      "phone": "8438057859",
+      "contactNumbers": "8438018975",
+      "contactNumber": "8438018975",
+      "parentName": "Reginaadff",
+      "address": "Oddanchatram",
+      "dateOfBirth": "2017-02-07",
+      "gender": "Male",
+      "sportLevel": "",
+      "enrollmentDate": null,
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "fees": {
+        "total": 18000,
+        "paid": 18000,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 4000,
+        "paid": 2000,
+        "due": 2000,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Pending"
+      },
+      "createdAt": "2026-12-14T08:56:11.932Z"
+    },
+    {
       "_id": "usr_c81b2b60-c2e",
       "username": "66",
       "password": "$2b$10$wfSKJ1DZWiit7uU5OD14XOnQBQUpOyfgM/cGC7NfFJzbf9K9Y8y6K",
@@ -63,16 +103,16 @@
       "kitType": "No Kit",
       "assignedCoach": "",
       "fees": {
-        "total": 0,
-        "paid": 0,
+        "total": 1000,
+        "paid": 1000,
         "due": 0,
-        "paymentMethod": ""
+        "paymentMethod": "Cash"
       },
       "kitFees": {
         "total": 0,
         "paid": 0,
         "due": 0,
-        "paymentMethod": ""
+        "paymentMethod": "Cash"
       },
       "coachSalary": {
         "amount": 0,
@@ -1449,6 +1489,46 @@
       "status": "Present",
       "markedBy": "usr_coach_preset",
       "createdAt": "2026-10-28T09:58:11.768Z"
+    },
+    {
+      "_id": "att_30cffe28-0d4",
+      "targetUserId": "usr_5965f4b6-063",
+      "date": "2026-12-14",
+      "targetRole": "student",
+      "sport": "Archery",
+      "status": "Present",
+      "markedBy": "usr_coach_preset",
+      "createdAt": "2026-12-14T08:52:18.388Z"
+    },
+    {
+      "_id": "att_ee9a924b-b11",
+      "targetUserId": "usr_7cc1c465-e7e",
+      "date": "2026-12-14",
+      "targetRole": "student",
+      "sport": "Archery",
+      "status": "Present",
+      "markedBy": "usr_coach_preset",
+      "createdAt": "2026-12-14T08:52:20.773Z"
+    },
+    {
+      "_id": "att_735c4a21-19e",
+      "targetUserId": "usr_c81b2b60-c2e",
+      "date": "2026-12-14",
+      "targetRole": "student",
+      "sport": "Football",
+      "status": "Present",
+      "markedBy": "usr_fb3cee63-59f",
+      "createdAt": "2026-12-14T08:54:19.525Z"
+    },
+    {
+      "_id": "att_5623ef9a-c1d",
+      "targetUserId": "usr_6d6b425f-81c",
+      "date": "2026-12-14",
+      "targetRole": "student",
+      "sport": "Football",
+      "status": "Present",
+      "markedBy": "usr_fb3cee63-59f",
+      "createdAt": "2026-12-14T08:54:21.076Z"
     }
   ],
   "academyInfo": {

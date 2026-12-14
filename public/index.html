@@ -11,7 +11,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cabinet+Grotesk:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Cabinet+Grotesk:wght@700;800;900&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -21,8 +21,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            display: ['"Cabinet Grotesk"', '"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Poppins"', 'sans-serif'],
+            display: ['"Poppins"', 'sans-serif'],
           },
           colors: {
             brand: {
@@ -61,6 +61,103 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <style>
+    :root {
+      --academy-green: #087A45;
+      --academy-emerald: #16A765;
+      --academy-navy: #172033;
+      --academy-bg: #F5F7F6;
+    }
+    body {
+      background: var(--academy-bg) !important;
+      color: var(--academy-navy) !important;
+    }
+    .bg-brand-600,
+    .bg-sportsGreen-600,
+    .bg-sportsGreen-700 {
+      background-color: var(--academy-green) !important;
+    }
+    .hover\:bg-brand-500:hover,
+    .hover\:bg-brand-600:hover,
+    .hover\:bg-sportsGreen-600:hover {
+      background-color: var(--academy-emerald) !important;
+    }
+    .text-brand-600,
+    .text-sportsGreen-600,
+    .text-sportsGreen-700 {
+      color: var(--academy-green) !important;
+    }
+    .border-brand-200,
+    .border-brand-400,
+    .border-green-200 {
+      border-color: #bce8cf !important;
+    }
+    .bg-brand-50,
+    .bg-sportsGreen-50 {
+      background-color: #edf8f2 !important;
+    }
+    .rounded-2xl { border-radius: 20px !important; }
+    .rounded-xl { border-radius: 16px !important; }
+    #app-root { min-height: calc(100vh - 160px); }
+    .app-bottom-nav { display: none; }
+
+    @media (max-width: 767px) {
+      body > header {
+        height: 64px !important;
+        position: sticky;
+      }
+      body > header > div:first-child {
+        height: 64px !important;
+        max-width: none;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      body > header .text-xl { font-size: 14px !important; }
+      body > header .text-\[11px\] { display: none; }
+      body > header .w-12 { width: 40px !important; height: 40px !important; }
+      #nav-public-links { display: none !important; }
+      #app-root {
+        max-width: none;
+        padding: 16px 14px 24px !important;
+        min-height: calc(100vh - 64px);
+      }
+      .app-bottom-nav {
+        display: grid;
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 10px;
+        z-index: 60;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        height: 68px;
+        padding: 7px 4px;
+        background: rgba(255,255,255,.98);
+        border: 1px solid #e7ece9;
+        border-radius: 22px;
+        box-shadow: 0 12px 35px rgba(23,32,51,.16);
+        backdrop-filter: blur(14px);
+      }
+      .app-bottom-nav button {
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        color: #758078;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border-radius: 14px;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .app-bottom-nav button i { font-size: 17px; }
+      .app-bottom-nav button.active {
+        color: var(--academy-green);
+        background: #edf8f2;
+      }
+    }
+
     /* White, Orange, Green, Red clean styling */
     ::-webkit-scrollbar {
       width: 7px;
@@ -98,6 +195,339 @@
     }
     .hero-glow {
       background: radial-gradient(circle at 50% 30%, rgba(249, 115, 22, 0.15), transparent 70%);
+    }
+
+    .is-authenticated-app {
+      background: #f5f7f6 !important;
+      color: #172033 !important;
+      overflow-x: hidden;
+      padding-bottom: 82px;
+    }
+    .is-authenticated-app > header {
+      height: 66px;
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,.97);
+      border-bottom: 1px solid #e8eeea;
+      box-shadow: 0 2px 10px rgba(23,32,51,.035);
+    }
+    .is-authenticated-app > header > div:first-child {
+      height: 66px;
+      max-width: 980px;
+      padding: 0 18px;
+    }
+    .is-authenticated-app #nav-public-links,
+    .is-authenticated-app #mobile-nav,
+    .is-authenticated-app #mobile-menu-btn,
+    .is-authenticated-app > footer { display: none !important; }
+    .is-authenticated-app > header .w-12 {
+      width: 38px !important;
+      height: 38px !important;
+      border-radius: 12px !important;
+    }
+    .is-authenticated-app > header .text-xl {
+      font-size: 15px !important;
+      letter-spacing: -.025em;
+    }
+    .is-authenticated-app > header .text-\[11px\] { display: none !important; }
+    .is-authenticated-app #auth-buttons-container { margin-left: auto; }
+    .is-authenticated-app .text-brand-400,
+    .is-authenticated-app .text-brand-500,
+    .is-authenticated-app .text-brand-600,
+    .is-authenticated-app .text-brand-700 { color: #087a45 !important; }
+    .is-authenticated-app .bg-brand-50,
+    .is-authenticated-app .bg-brand-100 { background-color: #edf8f2 !important; }
+    .is-authenticated-app .bg-brand-500,
+    .is-authenticated-app .bg-brand-600 { background-color: #087a45 !important; }
+    .is-authenticated-app .border-brand-200,
+    .is-authenticated-app .border-brand-300,
+    .is-authenticated-app .border-brand-400 { border-color: #bce8cf !important; }
+    .is-authenticated-app .sport-card-active {
+      border-color: #087a45 !important;
+      background: #edf8f2 !important;
+      box-shadow: 0 4px 16px rgba(8,122,69,.12) !important;
+    }
+    .app-header-avatar {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 50%;
+      background: #e8f5ed;
+      color: #087a45;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .is-authenticated-app #app-root {
+      width: 100%;
+      max-width: 860px;
+      min-height: calc(100vh - 66px);
+      padding: 20px 16px 80px !important;
+    }
+    .app-shell { width: 100%; }
+    .app-home, .app-sports-page, .app-profile-page, .app-tools-page, .app-student-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-bottom: 20px;
+    }
+    .app-profile-page { padding-bottom: 70px; }
+    .app-welcome {
+      min-height: 116px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+      padding: 18px 20px;
+      border-radius: 22px;
+      background: #fff;
+      border: 1px solid #e8eeea;
+    }
+    .app-welcome p { margin: 0 0 3px; color: #69756e; font-size: 13px; font-weight: 600; }
+    .app-welcome h1 { margin: 0; color: #172033; font-size: 22px; line-height: 1.25; font-weight: 800; letter-spacing: -.035em; }
+    .app-welcome > div:first-child > span { display: block; margin-top: 5px; color: #7c8981; font-size: 11px; }
+    .app-welcome-art {
+      display: flex;
+      width: 78px;
+      height: 78px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #e8f5ed;
+      color: #087a45;
+      font-size: 34px;
+      transform: rotate(-12deg);
+      flex: 0 0 auto;
+    }
+    .app-summary-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+    .app-summary-card {
+      min-width: 0;
+      min-height: 96px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      border: 1px solid #e8eeea;
+      border-radius: 18px;
+      background: #fff;
+    }
+    .app-summary-icon { color: #087a45; font-size: 14px; }
+    .app-summary-card strong { overflow: hidden; color: #172033; font-size: clamp(15px,4vw,20px); line-height: 1.25; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .app-summary-card > span:last-child { color: #78847c; font-size: 10px; font-weight: 600; }
+    .app-section { display: flex; flex-direction: column; gap: 12px; }
+    .app-section-heading { display: flex; align-items: center; justify-content: space-between; }
+    .app-section-heading h2 { margin: 0; font-size: 16px; font-weight: 800; }
+    .app-section-heading button { border: 0; background: none; color: #087a45; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .app-quick-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+    .app-quick-item {
+      min-width: 0;
+      min-height: 94px;
+      padding: 12px 6px;
+      border: 1px solid #e8eeea;
+      border-radius: 18px;
+      background: #fff;
+      color: #172033;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .app-quick-item > span { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px; background: #edf8f2; color: #087a45; font-size: 17px; }
+    .app-quick-item strong { max-width: 100%; overflow: hidden; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .app-motivation {
+      min-height: 76px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-radius: 19px;
+      background: #eaf6ef;
+      color: #155d39;
+    }
+    .app-motivation-icon { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: #d3ecdc; color: #087a45; font-size: 17px; }
+    .app-motivation > div:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .app-motivation strong { font-size: 12px; }
+    .app-motivation span { color: #5e7867; font-size: 10px; }
+    .app-motivation-arrow { font-size: 12px; }
+    .app-page-heading { margin: 1px 0 0; }
+    .app-page-heading > span { color: #087a45; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .app-page-heading h1 { margin: 3px 0 0; color: #172033; font-size: 24px; line-height: 1.25; font-weight: 800; letter-spacing: -.035em; }
+    .app-page-heading p { margin: 5px 0 0; color: #758078; font-size: 12px; }
+    .app-sports-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .app-sport-card {
+      min-width: 0;
+      min-height: 154px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 14px;
+      border: 1px solid #e8eeea;
+      border-radius: 20px;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .app-sport-card:active { transform: scale(.98); }
+    .app-sport-art { width: 58px; height: 58px; margin-bottom: 10px; border-radius: 18px; display: grid; place-items: center; background: #eaf6ef; color: #087a45; font-size: 25px; }
+    .app-sport-name { max-width: calc(100% - 24px); overflow: hidden; color: #172033; font-size: 12px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .app-sport-meta { margin-top: 4px; color: #78847c; font-size: 9px; }
+    .app-sport-arrow { position: absolute; right: 13px; bottom: 14px; color: #087a45; font-size: 11px; }
+    .app-profile-card {
+      padding: 20px 14px;
+      border: 1px solid #e8eeea;
+      border-radius: 22px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .app-profile-avatar { width: 84px; height: 84px; display: grid; place-items: center; border: 4px solid #e7f4ec; border-radius: 50%; background: #087a45; color: #fff; font-size: 32px; font-weight: 800; }
+    .app-profile-card h2 { margin: 10px 0 2px; font-size: 17px; font-weight: 800; }
+    .app-profile-card p { margin: 0; color: #738078; font-size: 11px; }
+    .app-profile-group { overflow: hidden; padding: 13px; border: 1px solid #e8eeea; border-radius: 19px; background: #fff; }
+    .app-profile-group h3 { margin: 0 0 7px; color: #738078; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .app-profile-row { width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-top: 1px solid #f0f3f1; background: transparent; color: #172033; display: flex; align-items: center; gap: 11px; text-align: left; }
+    .app-profile-row-icon { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: #edf8f2; color: #087a45; font-size: 13px; }
+    .app-profile-row > div { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .app-profile-row strong { font-size: 11px; font-weight: 700; }
+    .app-profile-row small { overflow: hidden; color: #79857e; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .app-profile-action { cursor: pointer; }
+    .app-profile-action > i { color: #8a958e; font-size: 10px; }
+    .app-logout-button { min-height: 48px; border: 1px solid #f2d2d2; border-radius: 15px; background: #fff7f7; color: #b42323; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .app-tools-list { display: flex; flex-direction: column; gap: 9px; }
+    .app-tool-row { min-height: 60px; padding: 10px 13px; border: 1px solid #e8eeea; border-radius: 16px; background: #fff; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; }
+    .app-tool-row > span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: #edf8f2; color: #087a45; }
+    .app-tool-row strong { flex: 1; font-size: 12px; }
+    .app-tool-row > i { color: #8a958e; font-size: 11px; }
+    .app-fee-card { padding: 18px; border: 1px solid #cfe9d8; border-radius: 20px; background: #edf8f2; display: flex; flex-direction: column; gap: 5px; }
+    .app-fee-card > span { color: #5c7565; font-size: 11px; font-weight: 700; }
+    .app-fee-card strong { color: #087a45; font-size: 25px; font-weight: 800; }
+    .app-fee-card small { color: #718078; font-size: 10px; }
+    .app-fee-card-secondary { background: #fff; border-color: #e8eeea; }
+    .app-fee-card-secondary strong { color: #172033; }
+    .app-note, .app-empty-state { color: #738078; font-size: 11px; }
+    .app-inline-error { padding: 13px; border: 1px solid #f2d2d2; border-radius: 14px; background: #fff7f7; color: #a32121; font-size: 12px; }
+    .app-status-pill { margin-left: auto; padding: 4px 8px; border-radius: 999px; font-size: 9px; font-weight: 800; }
+    .app-status-pill.is-present { background: #edf8f2; color: #087a45; }
+    .app-status-pill.is-late { background: #fff7e6; color: #9a6200; }
+    .app-status-pill.is-absent { background: #fff1f1; color: #b42323; }
+    .app-sport-detail-card { padding: 18px; border: 1px solid #e8eeea; border-radius: 20px; background: #fff; display: flex; align-items: center; gap: 14px; }
+    .app-sport-detail-card .app-sport-art { margin: 0; flex: 0 0 auto; }
+    .app-sport-detail-card strong { display: block; font-size: 13px; }
+    .app-sport-detail-card > span { margin-left: auto; color: #78847c; font-size: 10px; }
+    .app-bottom-nav {
+      display: none;
+      position: fixed;
+      z-index: 60;
+      inset: auto 0 0;
+      height: 70px;
+      padding: 6px max(8px, calc((100vw - 600px) / 2)) calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5,minmax(0,1fr));
+      background: rgba(255,255,255,.98);
+      border-top: 1px solid #e8eeea;
+      border-right: 0;
+      border-bottom: 0;
+      border-left: 0;
+      border-radius: 0;
+      box-shadow: 0 -5px 18px rgba(23,32,51,.055);
+      backdrop-filter: blur(14px);
+    }
+    .is-authenticated-app .app-bottom-nav { display: grid; }
+    .app-bottom-nav button {
+      min-width: 0;
+      min-height: 52px;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: #7b8780;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .app-bottom-nav button i { font-size: 18px; }
+    .app-bottom-nav button.active { color: #087a45; }
+    .app-bottom-nav button.active i { transform: translateY(-1px); }
+    .app-legacy > .space-y-8 > :first-child,
+    .app-legacy > .space-y-8 > :nth-child(2) { display: none !important; }
+    .app-legacy .space-y-6 > h3 { font-size: 12px; }
+    .app-legacy .app-training-sport-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    .app-legacy .app-training-sport-card {
+      min-width: 0;
+      min-height: 100px;
+      padding: 11px;
+      background: #fff;
+      border-color: #e8eeea;
+      box-shadow: none;
+    }
+    .app-legacy .app-training-sport-card > div:first-child { width: 38px; height: 38px; border-radius: 12px; background: #e8f5ed !important; color: #087a45 !important; font-size: 16px; box-shadow: none; }
+    .app-legacy .overflow-x-auto { max-width: 100%; }
+    .app-legacy .text-2xl { font-size: 20px; }
+    .app-legacy .text-3xl { font-size: 23px; }
+
+    @media (min-width: 768px) {
+      .is-authenticated-app #app-root { padding-top: 28px !important; }
+      .app-home, .app-sports-page, .app-profile-page, .app-tools-page, .app-student-summary { gap: 22px; }
+      .app-sports-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .app-quick-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .app-sport-card { min-height: 170px; padding: 17px; }
+      .app-profile-page { max-width: 600px; margin: 0 auto; }
+    }
+    @media (max-width: 380px) {
+      .is-authenticated-app #app-root { padding-right: 12px !important; padding-left: 12px !important; }
+      .app-welcome { min-height: 104px; padding: 14px; }
+      .app-welcome h1 { font-size: 19px; }
+      .app-welcome-art { width: 64px; height: 64px; font-size: 28px; }
+      .app-summary-grid { gap: 7px; }
+      .app-summary-card { min-height: 88px; padding: 9px 7px; }
+      .app-quick-grid, .app-sports-grid { gap: 8px; }
+      .app-sport-card { min-height: 144px; padding: 11px; }
+    }
+    @media (max-width: 600px) {
+      .app-legacy .overflow-x-auto { overflow: visible !important; }
+      .app-legacy table, .app-legacy tbody { display: block; width: 100%; }
+      .app-legacy thead { display: none; }
+      .app-legacy tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 3px 8px;
+        margin-bottom: 10px;
+        padding: 8px;
+        border: 1px solid #e8eeea;
+        border-radius: 15px;
+        background: #fff;
+      }
+      .app-legacy tbody td {
+        min-width: 0;
+        padding: 6px !important;
+        border: 0 !important;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        overflow-wrap: anywhere;
+        font-size: 10px !important;
+      }
+      .app-legacy tbody td::before {
+        content: attr(data-label);
+        color: #78847c;
+        font-size: 8px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+      }
+      .app-legacy tbody td[colspan] { grid-column: 1 / -1; }
+      .app-legacy tbody td button { max-width: 100%; white-space: normal; }
     }
   </style>
 </head>
@@ -175,6 +605,8 @@
     </div>
   </main>
 
+  <nav id="app-bottom-nav" class="app-bottom-nav" aria-label="Primary navigation"></nav>
+
   <!-- Academy Footer (White Background with Crisp Borders) -->
   <footer class="border-t border-slate-200 bg-white mt-16 py-12 text-slate-500 text-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -202,7 +634,7 @@
   <!-- MODALS (WHITE & CRISP THEME) -->
   <!-- ------------------------------------------------------------- -->
 
-  <!-- Login & Role Switcher Modal (3 Dedicated Portals) -->
+  <!-- Login & Role Switcher Modal (Four Dedicated Portals) -->
   <div id="modal-login" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden p-6 sm:p-8">
       
@@ -221,19 +653,23 @@
         </button>
       </div>
 
-      <!-- 3 Login Portals Selector Tabs -->
-      <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-xl bg-slate-100 border border-slate-200 mb-5">
-        <button type="button" id="tab-portal-admin" onclick="window.ui.selectPortalTab('admin')" class="py-2 px-1 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 cursor-pointer bg-white text-brand-600 shadow-xs border border-slate-200">
+      <!-- Separate sign-in portals for each existing role -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-xl bg-slate-100 border border-slate-200 mb-5">
+        <button type="button" id="tab-portal-admin" aria-pressed="true" onclick="window.ui.selectPortalTab('admin')" class="py-2 px-1 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 cursor-pointer bg-white text-brand-600 shadow-xs border border-slate-200">
           <i class="fa-solid fa-shield-halved text-sm"></i>
-          <span>Admin Portal</span>
+          <span>Admin</span>
         </button>
-        <button type="button" id="tab-portal-coach" onclick="window.ui.selectPortalTab('coach')" class="py-2 px-1 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 cursor-pointer text-slate-600 hover:text-slate-900">
+        <button type="button" id="tab-portal-head-coach" aria-pressed="false" onclick="window.ui.selectPortalTab('head_coach')" class="py-2 px-1 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 cursor-pointer text-slate-600 hover:text-slate-900">
+          <i class="fa-solid fa-user-tie text-sm"></i>
+          <span>Head Coach</span>
+        </button>
+        <button type="button" id="tab-portal-coach" aria-pressed="false" onclick="window.ui.selectPortalTab('coach')" class="py-2 px-1 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 cursor-pointer text-slate-600 hover:text-slate-900">
           <i class="fa-solid fa-whistle text-sm"></i>
-          <span>Coach Portal</span>
+          <span>Coach</span>
         </button>
-        <button type="button" id="tab-portal-student" onclick="window.ui.selectPortalTab('student')" class="py-2 px-1 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 cursor-pointer text-slate-600 hover:text-slate-900">
+        <button type="button" id="tab-portal-student" aria-pressed="false" onclick="window.ui.selectPortalTab('student')" class="py-2 px-1 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 cursor-pointer text-slate-600 hover:text-slate-900">
           <i class="fa-solid fa-graduation-cap text-sm"></i>
-          <span>Student Portal</span>
+          <span>Student</span>
         </button>
       </div>
 
@@ -557,6 +993,10 @@
         <div class="pt-3 flex justify-end gap-3">
           <button type="button" onclick="window.ui.closeModal('modal-edit-salary')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold shadow-md shadow-brand-600/30">Update Salary</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <!-- Head Coach Enroll Active Student Modal -->
   <div id="modal-add-student-hc" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-white border border-slate-200 rounded-2xl shadow-2xl p-6 sm:p-8 max-h-[92vh] overflow-y-auto">

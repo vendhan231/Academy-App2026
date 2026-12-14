@@ -25,8 +25,11 @@ const state = {
   user: JSON.parse(localStorage.getItem('vsa_user') || 'null'),
   academyInfo: null,
   currentTab: 'overview',
+  activePortalTab: 'admin',
   coachTab: 'workspace', // 'workspace' | 'attendance_list' | 'fees_list'
   headCoachTab: 'supervision', // 'supervision' | 'coach_attendance_list' | 'student_attendance_list' | 'fees_list'
+  activeAppPage: 'home',
+  activeAppFeature: null,
   scheduleDayFilter: 'All',
   selectedSportFilter: 'Roller Skating', // Active sport in Coach Grid
   selectedDate: new Date().toISOString().slice(0, 10),
@@ -162,8 +165,12 @@ const auth = {
       const res = await api.post('/api/login', { username, password });
 
       if (res.success && res.token) {
+        if (res.user?.role !== state.activePortalTab) {
+          throw new Error('These credentials do not match the selected sign-in portal. Please choose the correct portal and try again.');
+        }
         state.token = res.token;
         state.user = res.user;
+        state.studentDashboardData = null;
         localStorage.setItem('vsa_token', res.token);
         localStorage.setItem('vsa_user', JSON.stringify(res.user));
 
@@ -174,6 +181,9 @@ const auth = {
         state.currentTab = 'overview';
         state.coachTab = 'workspace';
         state.headCoachTab = 'supervision';
+        state.activeAppPage = 'home';
+        state.activeAppFeature = null;
+        if (location.hash.startsWith('#app/')) history.replaceState({ app: true }, '', location.pathname + location.search);
         router.render();
       }
     } catch (err) {
@@ -212,9 +222,13 @@ const auth = {
   logout(showToast = true) {
     state.token = null;
     state.user = null;
+    state.studentDashboardData = null;
     state.currentTab = 'overview';
     state.coachTab = 'workspace';
     state.headCoachTab = 'supervision';
+    state.activeAppPage = 'home';
+    state.activeAppFeature = null;
+    if (location.hash.startsWith('#app/')) history.replaceState({}, '', location.pathname + location.search);
     localStorage.removeItem('vsa_token');
     localStorage.removeItem('vsa_user');
 
@@ -277,6 +291,7 @@ const ui = {
   selectPortalTab(portalId = 'admin') {
     state.activePortalTab = portalId;
     const tabAdmin = document.getElementById('tab-portal-admin');
+    const tabHeadCoach = document.getElementById('tab-portal-head-coach');
     const tabCoach = document.getElementById('tab-portal-coach');
     const tabStudent = document.getElementById('tab-portal-student');
     const infoBox = document.getElementById('portal-info-box');
@@ -284,45 +299,65 @@ const ui = {
     const userLabel = document.getElementById('login-username-label');
     const userInput = document.getElementById('login-username');
 
-    if (!tabAdmin || !tabCoach || !tabStudent || !infoBox) return;
+    if (!tabAdmin || !tabHeadCoach || !tabCoach || !tabStudent || !infoBox) return;
 
     const activeClass = 'bg-white text-brand-600 shadow-xs border border-slate-200';
     const inactiveClass = 'text-slate-600 hover:text-slate-900';
 
-    tabAdmin.className = `py-2 px-1 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 cursor-pointer ${portalId === 'admin' ? activeClass : inactiveClass}`;
-    tabCoach.className = `py-2 px-1 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 cursor-pointer ${portalId === 'coach' ? activeClass : inactiveClass}`;
-    tabStudent.className = `py-2 px-1 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 cursor-pointer ${portalId === 'student' ? activeClass : inactiveClass}`;
+    const portalTabs = { admin: tabAdmin, head_coach: tabHeadCoach, coach: tabCoach, student: tabStudent };
+    Object.entries(portalTabs).forEach(([role, tab]) => {
+      const active = role === portalId;
+      tab.className = `py-2 px-1 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 cursor-pointer ${active ? activeClass : inactiveClass}`;
+      tab.setAttribute('aria-pressed', String(active));
+    });
+    const errorBox = document.getElementById('login-error');
+    if (errorBox) errorBox.classList.add('hidden');
 
     if (portalId === 'admin') {
       if (userLabel) userLabel.textContent = 'Administrator ID / Username';
       if (userInput) userInput.placeholder = 'e.g. admin';
       if (submitLabel) submitLabel.textContent = 'Sign In to Admin Portal';
 
-      infoBox.className = 'mb-5 p-3.5 rounded-xl bg-orange-50/80 border border-orange-200 text-xs';
+      infoBox.className = 'mb-5 p-3.5 rounded-xl bg-green-50/80 border border-green-200 text-xs';
       infoBox.innerHTML = `
-        <div class="flex items-center justify-between font-bold text-orange-950 mb-1.5">
+        <div class="flex items-center justify-between font-bold text-green-950 mb-1.5">
           <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-brand-600"></i> Admin Portal Preset:</span>
           <span class="font-mono text-[11px] text-slate-500">Superuser</span>
         </div>
         
-        <div class="p-2.5 rounded-lg bg-white border border-orange-200 shadow-xs text-[11px] text-slate-600">
+        <div class="p-2.5 rounded-lg bg-white border border-green-200 shadow-xs text-[11px] text-slate-600">
           Enter your administrator username and password to sign in. Demo credentials are not displayed for security.
         </div>
       `;
+    } else if (portalId === 'head_coach') {
+      if (userLabel) userLabel.textContent = 'Head Coach ID / Username';
+      if (userInput) userInput.placeholder = 'Enter your Head Coach ID';
+      if (submitLabel) submitLabel.textContent = 'Sign In as Head Coach';
+
+      infoBox.className = 'mb-5 p-3.5 rounded-xl bg-green-50/80 border border-green-200 text-xs';
+      infoBox.innerHTML = `
+        <div class="flex items-center justify-between font-bold text-green-950 mb-1.5">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-user-tie text-brand-600"></i> Head Coach Portal</span>
+          <span class="font-mono text-[11px] text-slate-500">Coaching oversight</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-white border border-green-200 shadow-xs text-[11px] text-slate-600">
+          Sign in with the username and password assigned to your Head Coach account.
+        </div>
+      `;
     } else if (portalId === 'coach') {
-      if (userLabel) userLabel.textContent = 'Coach / Head Coach ID';
-      if (userInput) userInput.placeholder = 'e.g. coach, vendhan';
-      if (submitLabel) submitLabel.textContent = 'Sign In to Coach Portal';
+      if (userLabel) userLabel.textContent = 'Coach ID / Username';
+      if (userInput) userInput.placeholder = 'Enter your Coach ID';
+      if (submitLabel) submitLabel.textContent = 'Sign In as Coach';
 
       infoBox.className = 'mb-5 p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 text-xs';
       infoBox.innerHTML = `
         <div class="flex items-center justify-between font-bold text-blue-950 mb-1.5">
-          <span class="flex items-center gap-1.5"><i class="fa-solid fa-whistle text-blue-600"></i> Coach & Head Coach Portals:</span>
-          <span class="font-mono text-[11px] text-slate-500">2 Presets</span>
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-whistle text-blue-600"></i> Coach Portal</span>
+          <span class="font-mono text-[11px] text-slate-500">Coach access</span>
         </div>
         <div class="space-y-2">
           <div class="p-2 rounded-lg bg-white border border-blue-200 text-[11px] text-slate-600">
-            Use the username and password provided for your coach or head coach account. Demo credentials are not displayed for security.
+            Sign in with the username and password assigned to your Coach account.
           </div>
         </div>
       `;
@@ -331,15 +366,15 @@ const ui = {
       if (userInput) userInput.placeholder = 'e.g. student1, STU-2026-001';
       if (submitLabel) submitLabel.textContent = 'Sign In to Student Portal';
 
-      infoBox.className = 'mb-5 p-3.5 rounded-xl bg-purple-50/80 border border-purple-200 text-xs';
+      infoBox.className = 'mb-5 p-3.5 rounded-xl bg-green-50/80 border border-green-200 text-xs';
       infoBox.innerHTML = `
-        <div class="flex items-center justify-between font-bold text-purple-950 mb-1.5">
-          <span class="flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-purple-600"></i> Student Athlete Portal:</span>
+        <div class="flex items-center justify-between font-bold text-green-950 mb-1.5">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-brand-600"></i> Student Portal:</span>
           <span class="font-mono text-[11px] text-slate-500">Trainee Access</span>
         </div>
         
-        <div class="p-2.5 rounded-lg bg-white border border-purple-200 shadow-xs text-[11px] text-slate-600">
-          Use the student ID and password allocated by the Admin. Demo credentials are not displayed for security.
+        <div class="p-2.5 rounded-lg bg-white border border-green-200 shadow-xs text-[11px] text-slate-600">
+          Sign in with the Student ID and password assigned by the academy.
         </div>
       `;
     }
@@ -388,6 +423,14 @@ const ui = {
     }
   },
 
+  openProfile() {
+    if (!state.user) {
+      ui.openLoginModal();
+      return;
+    }
+    router.navigateApp('profile');
+  },
+
   showLoading() {
     state.loading = true;
   },
@@ -411,40 +454,52 @@ const router = {
       console.warn('Could not load academy info initially');
     }
     ui.initLogo();
+    window.addEventListener('popstate', () => {
+      if (state.user) {
+        const route = location.hash.match(/^#app\/([^/]+)(?:\/(.+))?$/);
+        state.activeAppPage = route?.[1] || 'home';
+        state.activeAppFeature = route?.[2] || null;
+        this.render();
+      }
+    });
     this.render();
   },
 
   render() {
+    document.body.classList.toggle('is-authenticated-app', Boolean(state.user));
     this.renderAuthButtons();
     const root = document.getElementById('app-root');
     if (!root) return;
 
-    if (!state.user) {
-      root.innerHTML = this.renderPublicLanding();
+    if (state.user) {
+      const route = location.hash.match(/^#app\/([^/]+)(?:\/(.+))?$/);
+      if (route) {
+        state.activeAppPage = route[1];
+        state.activeAppFeature = route[2] || null;
+      }
+      if (state.activeAppPage === 'feature' && !this.isAllowedAppFeature(state.user.role, state.activeAppFeature)) {
+        state.activeAppPage = 'home';
+        state.activeAppFeature = null;
+      }
+      if (state.activeAppPage === 'sport-details' && state.user.role !== 'student') {
+        state.activeAppPage = 'sports';
+        state.activeAppFeature = null;
+      }
+      if (!['home', 'sports', 'sport-details', 'attendance', 'fees', 'profile', 'tools', 'feature'].includes(state.activeAppPage)) {
+        state.activeAppPage = 'home';
+      }
+      this.renderBottomNav();
+      root.innerHTML = '<div class="app-shell" id="app-shell"></div>';
+      this.renderAppPage();
       return;
     }
 
-    switch (state.user.role) {
-      case 'admin':
-        this.renderAdminView(root);
-        break;
-      case 'head_coach':
-        this.renderHeadCoachView(root);
-        break;
-      case 'coach':
-        this.renderCoachView(root);
-        break;
-      case 'student':
-        this.renderStudentView(root);
-        break;
-      default:
-        root.innerHTML = this.renderPublicLanding();
-    }
+    this.renderBottomNav();
+    root.innerHTML = this.renderPublicLanding();
   },
 
   renderAuthButtons() {
     const container = document.getElementById('auth-buttons-container');
-    const navLinks = document.getElementById('nav-public-links');
     if (!container) return;
 
     if (!state.user) {
@@ -454,34 +509,504 @@ const router = {
         </button>
       `;
     } else {
-      const roleBadge = {
-        admin: 'bg-red-100 text-red-700 border-red-300',
-        head_coach: 'bg-blue-100 text-blue-700 border-blue-300',
-        coach: 'bg-emerald-100 text-emerald-700 border-emerald-300',
-        student: 'bg-purple-100 text-purple-700 border-purple-300'
-      }[state.user.role] || 'bg-slate-100 text-slate-700';
-
-      const roleLabel = {
-        admin: 'SUPER ADMIN',
-        head_coach: 'HEAD COACH',
-        coach: 'COACH',
-        student: 'STUDENT'
-      }[state.user.role] || state.user.role;
-
       container.innerHTML = `
-        <div class="flex items-center gap-3">
-          <div class="hidden sm:flex flex-col text-right">
-            <span class="text-sm font-bold text-slate-900 tracking-tight">${state.user.name} [${roleLabel}]</span>
-            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border self-end mt-0.5 ${roleBadge}">
-              ${roleLabel}
-            </span>
-          </div>
-          <button onclick="window.auth.logout()" title="Sign Out" class="p-2 text-rose-500 hover:bg-rose-50 rounded-full">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i>
-          </button>
-        </div>
+        <button onclick="window.ui.openProfile()" title="Open Profile" class="app-header-avatar" aria-label="Open profile">
+          <span>${(state.user.name || 'A').charAt(0).toUpperCase()}</span>
+        </button>
       `;
     }
+  },
+
+  renderBottomNav() {
+    const nav = document.getElementById('app-bottom-nav');
+    if (!nav) return;
+    if (!state.user) {
+      nav.innerHTML = '';
+      nav.style.display = 'none';
+      return;
+    }
+    nav.style.display = '';
+
+    const active = state.activeAppPage === 'feature'
+      ? state.activeAppFeature
+      : state.activeAppPage;
+    const attendanceFeature = state.user.role === 'admin'
+      ? 'attendance'
+      : state.user.role === 'head_coach'
+        ? 'student_attendance_list'
+        : 'attendance_list';
+    const feesFeature = state.user.role === 'admin' ? 'fees' : 'fees_list';
+    const homeFeature = state.user.role === 'admin' ? 'overview' : state.user.role === 'head_coach' ? 'supervision' : null;
+    nav.innerHTML = [
+      { label: 'Home', icon: 'fa-house', page: 'home', selected: state.activeAppPage === 'home' || state.activeAppPage === 'tools' || (state.activeAppPage === 'feature' && homeFeature === active) },
+      { label: 'Sports', icon: 'fa-medal', page: 'sports', selected: state.activeAppPage === 'sports' || state.activeAppPage === 'sport-details' || (state.activeAppPage === 'feature' && (active === 'workspace' || active === 'student_grid')) },
+      { label: 'Attendance', icon: 'fa-calendar-check', page: 'attendance', selected: state.activeAppPage === 'attendance' || (state.activeAppPage === 'feature' && (active === attendanceFeature || (state.user.role === 'head_coach' && active === 'coach_attendance_list'))) },
+      { label: 'Fees', icon: 'fa-receipt', page: 'fees', selected: state.activeAppPage === 'fees' || (state.activeAppPage === 'feature' && active === feesFeature) },
+      { label: 'Profile', icon: 'fa-user', page: 'profile', selected: state.activeAppPage === 'profile' }
+    ].map((item) => `
+      <button type="button" class="${item.selected ? 'active' : ''}" onclick="window.router.navigateApp('${item.page}')" aria-label="${item.label}" ${item.selected ? 'aria-current="page"' : ''}>
+        <i class="fa-solid ${item.icon}"></i><span>${item.label}</span>
+      </button>
+    `).join('');
+  },
+
+  navigateApp(page, feature = null, options = {}) {
+    if (!state.user) {
+      ui.openLoginModal();
+      return;
+    }
+    if (page === 'feature' && !this.isAllowedAppFeature(state.user.role, feature)) return;
+    state.activeAppPage = page;
+    state.activeAppFeature = feature;
+    const hash = page === 'feature' ? `#app/feature/${feature}` : `#app/${page}`;
+    if (!options.popstate && location.hash !== hash) history.pushState({ app: true }, '', hash);
+    this.render();
+  },
+
+  isAllowedAppFeature(role, feature) {
+    const permitted = {
+      admin: ['overview', 'users', 'student_profiles', 'archive', 'attendance', 'fees', 'salaries', 'cms'],
+      head_coach: ['supervision', 'coach_attendance_list', 'student_grid', 'student_profiles_hc', 'student_attendance_list', 'fees_list'],
+      coach: ['workspace', 'student_profiles_coach', 'attendance_list', 'fees_list']
+    };
+    return Boolean(permitted[role]?.includes(feature));
+  },
+
+  navigate(target) {
+    if (state.user) return this.navigateApp('home');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+
+  scrollStudentSection(id) {
+    const section = document.getElementById(id);
+    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+
+  async renderAppPage() {
+    const shell = document.getElementById('app-shell');
+    if (!shell || !state.user) return;
+    shell.innerHTML = '<div id="app-page-content"></div>';
+    const content = document.getElementById('app-page-content');
+    const page = state.activeAppPage;
+    if (page === 'home') return this.renderAppHome(content);
+    if (page === 'sports') return this.renderAppSports(content);
+    if (page === 'sport-details') return this.renderStudentSportDetails(content);
+    if (page === 'profile') return this.renderAppProfile(content);
+    if (page === 'tools') return this.renderAppTools(content);
+    if (page === 'attendance') {
+      if (state.user.role === 'student') return this.renderStudentSummary(content, 'attendance');
+      return this.renderAppFeature(content, this.getRoleFeature('attendance'));
+    }
+    if (page === 'fees') {
+      if (state.user.role === 'student') return this.renderStudentSummary(content, 'fees');
+      return this.renderAppFeature(content, this.getRoleFeature('fees'));
+    }
+    if (page === 'feature') return this.renderAppFeature(content, state.activeAppFeature);
+  },
+
+  getRoleFeature(destination) {
+    const role = state.user?.role;
+    if (role === 'admin') return destination;
+    if (role === 'head_coach') {
+      return {
+        home: 'supervision',
+        students: 'student_profiles_hc',
+        coaches: 'supervision',
+        attendance: 'student_attendance_list',
+        coachAttendance: 'coach_attendance_list',
+        fees: 'fees_list',
+        sports: 'student_grid'
+      }[destination] || 'supervision';
+    }
+    if (role === 'coach') {
+      return {
+        home: 'workspace',
+        students: 'student_profiles_coach',
+        attendance: 'attendance_list',
+        fees: 'fees_list',
+        sports: 'workspace'
+      }[destination] || 'workspace';
+    }
+    return null;
+  },
+
+  async renderAppFeature(content, feature) {
+    if (!content || !feature) return;
+    const labels = {
+      overview: 'Dashboard', users: 'User management', student_profiles: 'Students',
+      archive: 'Archived students', attendance: 'Attendance', fees: 'Fees',
+      salaries: 'Payroll', cms: 'Academy settings', supervision: 'Coach supervision',
+      coach_attendance_list: 'Coach attendance', student_grid: 'Training workspace',
+      student_profiles_hc: 'Students', student_attendance_list: 'Student attendance',
+      fees_list: 'Fees', workspace: 'Training workspace',
+      student_profiles_coach: 'Students', attendance_list: 'Attendance'
+    };
+    content.className = 'app-feature-page';
+    content.innerHTML = `
+      <header class="app-page-heading"><span>${state.user.role.replace('_', ' ')}</span><h1>${labels[feature] || 'Academy'}</h1></header>
+      <div id="app-legacy-content" class="app-legacy"></div>
+    `;
+    const legacyContent = document.getElementById('app-legacy-content');
+    this.watchLegacyTables(legacyContent);
+    if (state.user.role === 'admin') {
+      state.currentTab = feature;
+      await this.renderAdminView(legacyContent);
+    } else if (state.user.role === 'head_coach') {
+      state.headCoachTab = feature;
+      await this.renderHeadCoachView(legacyContent);
+    } else if (state.user.role === 'coach') {
+      state.coachTab = feature;
+      await this.renderCoachView(legacyContent);
+    }
+    this.renderBottomNav();
+  },
+
+  watchLegacyTables(container) {
+    if (this.legacyTableObserver) this.legacyTableObserver.disconnect();
+    const addLabels = () => {
+      container.querySelectorAll('table').forEach((table) => {
+        const headers = Array.from(table.querySelectorAll('thead th')).map((header) => header.textContent.trim());
+        table.querySelectorAll('tbody tr').forEach((row) => {
+          Array.from(row.querySelectorAll('td')).forEach((cell, index) => {
+            if (!cell.hasAttribute('data-label')) cell.setAttribute('data-label', headers[index] || 'Details');
+          });
+        });
+      });
+    };
+    addLabels();
+    this.legacyTableObserver = new MutationObserver(addLabels);
+    this.legacyTableObserver.observe(container, { childList: true, subtree: true });
+  },
+
+  async renderAppHome(content) {
+    if (!content) return;
+    content.className = 'app-home';
+    const user = state.user;
+    const greeting = new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening';
+    const roleLabel = {
+      admin: 'Academy overview',
+      head_coach: 'Coaching overview',
+      coach: 'Your coaching space',
+      student: 'Your athlete dashboard'
+    }[user.role] || 'Your dashboard';
+    content.innerHTML = `
+      <section class="app-welcome">
+        <div>
+          <p>${greeting},</p>
+          <h1>${user.name}</h1>
+          <span>${roleLabel}</span>
+        </div>
+        <div class="app-welcome-art" aria-hidden="true"><i class="fa-solid fa-person-running"></i></div>
+      </section>
+      <section id="app-summary-cards" class="app-summary-grid" aria-label="Your summary"></section>
+      <section class="app-section">
+        <div class="app-section-heading"><h2>Quick access</h2><button onclick="window.router.navigateApp('tools')">See all</button></div>
+        <div id="app-quick-grid" class="app-quick-grid"></div>
+      </section>
+      <section class="app-motivation">
+        <div class="app-motivation-icon"><i class="fa-solid fa-bolt"></i></div>
+        <div><strong>Train with purpose</strong><span>Every session moves you forward.</span></div>
+        <i class="fa-solid fa-arrow-right app-motivation-arrow"></i>
+      </section>
+    `;
+    this.renderQuickAccess(document.getElementById('app-quick-grid'));
+    const summary = document.getElementById('app-summary-cards');
+    try {
+      let cards = [];
+      if (user.role === 'student') {
+        const response = await api.get('/api/student/me');
+        state.studentDashboardData = response;
+        const attendance = response.attendanceStats || {};
+        const fees = response.fees || {};
+        cards = [
+          { label: 'Attendance', value: `${attendance.attendanceRate ?? 100}%`, icon: 'fa-calendar-check' },
+          { label: 'Sessions', value: attendance.totalSessions ?? 0, icon: 'fa-stopwatch' },
+          { label: 'Fee due', value: `₹${(fees.due || 0).toLocaleString('en-IN')}`, icon: 'fa-receipt' }
+        ];
+      } else {
+        const usersResponse = await api.get('/api/users?role=student');
+        const students = usersResponse.data || [];
+        if (user.role === 'admin') {
+          const users = await api.get('/api/users');
+          const coaches = (users.data || []).filter((entry) => entry.role === 'coach' || entry.role === 'head_coach');
+          const due = students.reduce((total, student) => total + (student.fees?.due || 0) + (student.kitFees?.due || 0), 0);
+          cards = [
+            { label: 'Students', value: students.length, icon: 'fa-user-graduate' },
+            { label: 'Coaching team', value: coaches.length, icon: 'fa-whistle' },
+            { label: 'Fees pending', value: `₹${due.toLocaleString('en-IN')}`, icon: 'fa-wallet' }
+          ];
+        } else {
+          const coachesResponse = await api.get('/api/users?role=coach');
+          const coaches = coachesResponse.data || [];
+          cards = [
+            { label: 'Students', value: students.length, icon: 'fa-user-graduate' },
+            { label: 'Coaches', value: coaches.length, icon: 'fa-whistle' },
+            { label: 'Your sport', value: user.sport || 'All sports', icon: 'fa-medal' }
+          ];
+        }
+      }
+      summary.innerHTML = cards.map((card) => `
+        <div class="app-summary-card">
+          <span class="app-summary-icon"><i class="fa-solid ${card.icon}"></i></span>
+          <strong>${card.value}</strong>
+          <span>${card.label}</span>
+        </div>
+      `).join('');
+    } catch (error) {
+      summary.innerHTML = `<p class="app-inline-error">Dashboard data could not be loaded: ${error.message}</p>`;
+    }
+  },
+
+  renderQuickAccess(container) {
+    if (!container) return;
+    const role = state.user.role;
+    const quickItems = {
+      admin: [
+        ['Academy overview', 'fa-chart-pie', 'overview'],
+        ['Create user', 'fa-user-plus', null, `window.ui.openModal('modal-add-user')`],
+        ['Students', 'fa-user-graduate', 'student_profiles'],
+        ['Staff', 'fa-users', 'users'],
+        ['Attendance', 'fa-calendar-check', 'attendance'],
+        ['Fees', 'fa-receipt', 'fees'],
+        ['Archived', 'fa-box-archive', 'archive'],
+        ['Payroll', 'fa-wallet', 'salaries']
+      ],
+      head_coach: [
+        ['Supervise', 'fa-people-group', 'supervision'],
+        ['Students', 'fa-user-graduate', 'student_profiles_hc'],
+        ['Training', 'fa-medal', 'student_grid'],
+        ['Attendance', 'fa-calendar-check', 'student_attendance_list'],
+        ['Coach attendance', 'fa-user-check', 'coach_attendance_list'],
+        ['Fees', 'fa-receipt', 'fees_list']
+      ],
+      coach: [
+        ['Training', 'fa-medal', 'workspace'],
+        ['Students', 'fa-user-graduate', 'student_profiles_coach'],
+        ['Attendance', 'fa-calendar-check', 'attendance_list'],
+        ['Fees', 'fa-receipt', 'fees_list']
+      ],
+      student: [
+        ['My sport', 'fa-medal', 'sports'],
+        ['Attendance', 'fa-calendar-check', 'attendance'],
+        ['My fees', 'fa-receipt', 'fees'],
+        ['My profile', 'fa-user', 'profile']
+      ]
+    }[role] || [];
+
+    container.innerHTML = quickItems.map(([label, icon, destination, action]) => `
+      <button type="button" class="app-quick-item" onclick="${action || `window.router.openQuickDestination('${destination}')`}">
+        <span><i class="fa-solid ${icon}"></i></span><strong>${label}</strong>
+      </button>
+    `).join('');
+  },
+
+  openQuickDestination(destination) {
+    if (destination === 'sports' || destination === 'profile' || destination === 'attendance' || destination === 'fees') {
+      return this.navigateApp(destination);
+    }
+    this.navigateApp('feature', destination);
+  },
+
+  async renderAppSports(content) {
+    if (!content) return;
+    content.className = 'app-sports-page';
+    const role = state.user.role;
+    let names = state.academyInfo?.sportsAvailable;
+    if (!Array.isArray(names) || names.length === 0) names = ACADEMY_SPORTS.map((sport) => sport.name);
+    if (role === 'student') names = names.filter((name) => name.toLowerCase() === (state.user.sport || '').toLowerCase());
+    let studentsBySport = {};
+    if (role === 'admin' || role === 'head_coach') {
+      try {
+        const response = await api.get('/api/users?role=student');
+        (response.data || []).forEach((student) => {
+          studentsBySport[student.sport] = (studentsBySport[student.sport] || 0) + 1;
+        });
+      } catch (error) {
+        content.innerHTML = `<p class="app-inline-error">Sports could not be loaded: ${error.message}</p>`;
+        return;
+      }
+    }
+    const art = ['fa-person-skating', 'fa-bullseye', 'fa-futbol', 'fa-spa', 'fa-dumbbell', 'fa-wand-magic-sparkles', 'fa-volleyball'];
+    content.innerHTML = `
+      <header class="app-page-heading"><span>DISCOVER</span><h1>Sports</h1><p>Choose a discipline to continue your training.</p></header>
+      <div class="app-sports-grid">
+        ${names.map((name, index) => {
+          const match = ACADEMY_SPORTS.find((sport) => sport.name.toLowerCase() === name.toLowerCase());
+          const icon = match?.icon || art[index % art.length];
+          const count = Object.entries(studentsBySport).find(([sportName]) =>
+            sportName.toLowerCase() === name.toLowerCase()
+          )?.[1];
+          return `
+            <button type="button" class="app-sport-card" onclick="window.router.openSport('${name.replace(/'/g, "\\'")}')">
+              <span class="app-sport-art"><i class="fa-solid ${icon}"></i></span>
+              <span class="app-sport-name">${name}</span>
+              <span class="app-sport-meta">${count === undefined ? (role === 'student' ? 'Your discipline' : 'Explore training') : `${count} ${count === 1 ? 'student' : 'students'}`}</span>
+              <span class="app-sport-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  },
+
+  openSport(name) {
+    state.selectedSportFilter = name;
+    if (state.user.role === 'admin') {
+      state.currentTab = 'student_profiles';
+      return this.navigateApp('feature', 'student_profiles');
+    }
+    if (state.user.role === 'head_coach') {
+      state.headCoachTab = 'student_grid';
+      return this.navigateApp('feature', 'student_grid');
+    }
+    if (state.user.role === 'coach') {
+      state.coachTab = 'workspace';
+      return this.navigateApp('feature', 'workspace');
+    }
+    return this.navigateApp('sport-details');
+  },
+
+  async renderStudentSportDetails(content) {
+    content.className = 'app-student-sport-details';
+    try {
+      const response = state.studentDashboardData || await api.get('/api/student/me');
+      state.studentDashboardData = response;
+      const profile = response.profile || {};
+      const schedules = (state.academyInfo?.weeklySchedule || []).filter((item) =>
+        !profile.sport || item.sport === profile.sport || item.sport.includes(profile.sport)
+      );
+      const sport = ACADEMY_SPORTS.find((item) => item.name.toLowerCase() === (profile.sport || '').toLowerCase());
+      content.innerHTML = `
+        <header class="app-page-heading"><span>MY DISCIPLINE</span><h1>${profile.sport || state.user.sport || 'Sports'}</h1><p>Your training information</p></header>
+        <section class="app-sport-detail-card">
+          <div class="app-sport-art"><i class="fa-solid ${sport?.icon || 'fa-medal'}"></i></div>
+          <strong>${profile.sport || state.user.sport || 'Sports'}</strong>
+          <span>Enrolled athlete</span>
+        </section>
+        <section class="app-profile-group">
+          <h3>Assigned coach</h3>
+          <div class="app-profile-row"><span class="app-profile-row-icon"><i class="fa-solid fa-whistle"></i></span><div><strong>${profile.assignedCoach?.name || 'Academy Coach'}</strong><small>${profile.assignedCoach?.phone || 'Contact details unavailable'}</small></div></div>
+        </section>
+        <section class="app-profile-group">
+          <h3>Training schedule</h3>
+          ${schedules.length ? schedules.map((item) => `<div class="app-profile-row"><span class="app-profile-row-icon"><i class="fa-solid fa-clock"></i></span><div><strong>${item.day} · ${item.time}</strong><small>${item.sport} · Coach ${item.coach}</small></div></div>`).join('') : '<p class="app-empty-state">No timetable is available for this discipline.</p>'}
+        </section>
+      `;
+    } catch (error) {
+      content.innerHTML = `<p class="app-inline-error">Your sports information could not be loaded: ${error.message}</p>`;
+    }
+  },
+
+  async renderAppProfile(content) {
+    const user = state.user;
+    const roleLabels = { admin: 'Administrator', head_coach: 'Head Coach', coach: 'Coach', student: 'Student' };
+    content.className = 'app-profile-page';
+    const permittedLinks = {
+      admin: [
+        ['User management', 'fa-users-gear', 'users'],
+        ['Academy settings', 'fa-sliders', 'cms']
+      ],
+      head_coach: [['Coach supervision', 'fa-people-group', 'supervision']],
+      coach: [['Assigned students', 'fa-user-graduate', 'student_profiles_coach']],
+      student: [
+        ['My sport', 'fa-medal', 'sports'],
+        ['Attendance', 'fa-calendar-check', 'attendance'],
+        ['My fees', 'fa-receipt', 'fees'],
+        ['Profile', 'fa-user', 'profile']
+      ]
+    }[user.role] || [];
+    content.innerHTML = `
+      <header class="app-page-heading"><span>ACCOUNT</span><h1>Profile</h1></header>
+      <section class="app-profile-card">
+        <div class="app-profile-avatar">${(user.name || 'A').charAt(0).toUpperCase()}</div>
+        <h2>${user.name}</h2><p>${roleLabels[user.role] || user.role}</p>
+      </section>
+      <section class="app-profile-group">
+        <h3>Personal details</h3>
+        <div class="app-profile-row"><span class="app-profile-row-icon"><i class="fa-solid fa-id-card"></i></span><div><strong>Username</strong><small>${user.username || '—'}</small></div></div>
+        <div class="app-profile-row"><span class="app-profile-row-icon"><i class="fa-solid fa-phone"></i></span><div><strong>Phone</strong><small>${user.phone || 'Not provided'}</small></div></div>
+        <div class="app-profile-row"><span class="app-profile-row-icon"><i class="fa-solid fa-medal"></i></span><div><strong>Sport</strong><small>${user.sport || 'All sports'}</small></div></div>
+        ${user.role === 'student' ? `<button class="app-profile-row app-profile-action" onclick="window.openStudentProfileModal('${user._id || user.id}')"><span class="app-profile-row-icon"><i class="fa-solid fa-address-card"></i></span><div><strong>Full personal profile</strong><small>View your academy record</small></div><i class="fa-solid fa-chevron-right"></i></button>` : ''}
+      </section>
+      ${permittedLinks.length ? `<section class="app-profile-group"><h3>Management</h3>${permittedLinks.map(([label, icon, feature]) => `<button class="app-profile-row app-profile-action" onclick="window.router.navigateApp('feature','${feature}')"><span class="app-profile-row-icon"><i class="fa-solid ${icon}"></i></span><div><strong>${label}</strong><small>Open existing tools</small></div><i class="fa-solid fa-chevron-right"></i></button>`).join('')}</section>` : ''}
+      <section class="app-profile-group">
+        <h3>Account & security</h3>
+        <div class="app-profile-row"><span class="app-profile-row-icon"><i class="fa-solid fa-shield-halved"></i></span><div><strong>Secure session</strong><small>Signed in to your academy account</small></div></div>
+      </section>
+      <button type="button" class="app-logout-button" onclick="window.auth.logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</button>
+    `;
+  },
+
+  async renderStudentSummary(content, section) {
+    content.className = 'app-student-summary';
+    try {
+      const response = state.studentDashboardData || await api.get('/api/student/me');
+      state.studentDashboardData = response;
+      const attendance = response.attendanceStats || {};
+      const recent = response.recentAttendance || [];
+      const fees = response.fees || {};
+      const kitFees = response.kitFees || {};
+      if (section === 'attendance') {
+        content.innerHTML = `
+          <header class="app-page-heading"><span>MY ACTIVITY</span><h1>Attendance</h1><p>${attendance.attendanceRate ?? 0}% attendance rate</p></header>
+          <div class="app-summary-grid">
+            ${[['Total sessions', attendance.totalSessions], ['Present', attendance.presentCount], ['Late', attendance.lateCount]].map(([label, value]) => `<div class="app-summary-card"><strong>${value ?? 0}</strong><span>${label}</span></div>`).join('')}
+          </div>
+          <section class="app-profile-group"><h3>Recent sessions</h3>${recent.length ? recent.map((record) => `<div class="app-profile-row"><span class="app-profile-row-icon"><i class="fa-solid fa-calendar-check"></i></span><div><strong>${record.date}</strong><small>${record.sport || response.profile?.sport || ''}</small></div><span class="app-status-pill ${record.status === 'Present' ? 'is-present' : record.status === 'Late' ? 'is-late' : 'is-absent'}">${record.status}</span></div>`).join('') : '<p class="app-empty-state">No attendance sessions recorded yet.</p>'}</section>
+        `;
+      } else {
+        content.innerHTML = `
+          <header class="app-page-heading"><span>MY ACCOUNT</span><h1>Fees</h1></header>
+          <section class="app-fee-card"><span>Tuition fee due</span><strong>₹${(fees.due || 0).toLocaleString('en-IN')}</strong><small>Paid ₹${(fees.paid || 0).toLocaleString('en-IN')} of ₹${(fees.total || 0).toLocaleString('en-IN')}</small></section>
+          <section class="app-fee-card app-fee-card-secondary"><span>Sports kit due</span><strong>₹${(kitFees.due || 0).toLocaleString('en-IN')}</strong><small>Paid ₹${(kitFees.paid || 0).toLocaleString('en-IN')} of ₹${(kitFees.total || 0).toLocaleString('en-IN')}</small></section>
+          <p class="app-note">For payment assistance, please contact the academy office.</p>
+        `;
+      }
+    } catch (error) {
+      content.innerHTML = `<p class="app-inline-error">Your ${section} details could not be loaded: ${error.message}</p>`;
+    }
+  },
+
+  renderAppTools(content) {
+    const role = state.user.role;
+    const tools = {
+      admin: [
+        ['Academy overview', 'fa-chart-pie', 'overview'],
+        ['Create user', 'fa-user-plus', null, `window.ui.openModal('modal-add-user')`],
+        ['Students', 'fa-user-graduate', 'student_profiles'],
+        ['User management', 'fa-users-gear', 'users'],
+        ['Attendance', 'fa-calendar-check', 'attendance'],
+        ['Fees', 'fa-receipt', 'fees'],
+        ['Archived students', 'fa-box-archive', 'archive'],
+        ['Coach payroll', 'fa-wallet', 'salaries'],
+        ['Academy settings', 'fa-sliders', 'cms']
+      ],
+      head_coach: [
+        ['Enroll student', 'fa-user-plus', null, 'window.openAddStudentModal()'],
+        ['Coach supervision', 'fa-people-group', 'supervision'],
+        ['Coach attendance', 'fa-user-check', 'coach_attendance_list'],
+        ['Student training', 'fa-medal', 'student_grid'],
+        ['Students', 'fa-user-graduate', 'student_profiles_hc'],
+        ['Student attendance', 'fa-calendar-check', 'student_attendance_list'],
+        ['Fees', 'fa-receipt', 'fees_list']
+      ],
+      coach: [
+        ['Training workspace', 'fa-medal', 'workspace'],
+        ['Students', 'fa-user-graduate', 'student_profiles_coach'],
+        ['Attendance', 'fa-calendar-check', 'attendance_list'],
+        ['Fees', 'fa-receipt', 'fees_list']
+      ],
+      student: []
+    }[role] || [];
+    content.className = 'app-tools-page';
+    content.innerHTML = `
+      <header class="app-page-heading"><span>YOUR WORKSPACE</span><h1>All tools</h1></header>
+      <div class="app-tools-list">${tools.map(([label, icon, feature, action]) => `
+        <button class="app-tool-row" onclick="${action || `window.router.openQuickDestination('${feature}')`}">
+          <span><i class="fa-solid ${icon}"></i></span><strong>${label}</strong><i class="fa-solid fa-chevron-right"></i>
+        </button>
+      `).join('')}</div>
+    `;
   },
 
   // -----------------------------------------------------------
@@ -1390,7 +1915,7 @@ const router = {
 
   switchTab(tabId) {
     state.currentTab = tabId;
-    this.render();
+    this.navigateApp('feature', tabId);
   },
 
   // -----------------------------------------------------------
@@ -1451,7 +1976,7 @@ const router = {
           </div>
 
           <!-- Dual Fee Summary Cards -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div id="student-fees" class="grid grid-cols-1 lg:grid-cols-2 gap-6 scroll-mt-24">
             
             <!-- Tuition Fees -->
             <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-5">
@@ -1537,7 +2062,7 @@ const router = {
 
           <!-- Attendance Metric & Timetable -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <div id="student-attendance" class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4 scroll-mt-24">
               <div class="flex items-center justify-between">
                 <h3 class="text-base font-bold text-slate-900 font-display flex items-center gap-2">
                   <i class="fa-solid fa-chart-line text-brand-600"></i> Attendance Metric & Logs
@@ -1585,7 +2110,7 @@ const router = {
               </div>
             </div>
 
-            <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <div id="student-sport" class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4 scroll-mt-24">
               <h3 class="text-base font-bold text-slate-900 font-display flex items-center gap-2">
                 <i class="fa-solid fa-clock text-amber-600"></i> My Discipline Timetable
               </h3>
@@ -1628,7 +2153,7 @@ window.router = router;
 const coach = {
   switchTab(tab) {
     state.coachTab = tab;
-    router.render();
+    router.navigateApp('feature', tab);
   },
 
   selectSport(sportName) {
@@ -1712,14 +2237,14 @@ const coach = {
             <span class="text-xs text-brand-700 font-bold">Active: <span id="active-sport-label">${state.selectedSportFilter}</span></span>
           </div>
 
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div class="app-training-sport-grid">
             ${ACADEMY_SPORTS.map((sport) => {
               const isActive = state.selectedSportFilter === sport.name;
               return `
                 <button
                   type="button"
                   onclick="window.coach.selectSport('${sport.name}')"
-                  class="p-4 sm:p-5 rounded-2xl border text-left transition duration-200 cursor-pointer flex items-center gap-3.5 sm:gap-4 ${
+                  class="app-training-sport-card rounded-2xl border text-left transition duration-200 cursor-pointer flex items-center gap-3.5 sm:gap-4 ${
                     isActive
                       ? 'sport-card-active'
                       : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
@@ -2118,7 +2643,7 @@ window.fees = fees;
 const headCoach = {
   switchTab(tab) {
     state.headCoachTab = tab;
-    router.render();
+    router.navigateApp('feature', tab);
   },
 
   async onDateChange(newDate) {
