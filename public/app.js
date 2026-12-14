@@ -31,6 +31,10 @@ const state = {
   activeAppPage: 'home',
   activeAppFeature: null,
   scheduleDayFilter: 'All',
+  publicScheduleExpanded: false,
+  publicAchievementsExpanded: false,
+  publicEventsExpanded: false,
+  publicGalleryExpanded: false,
   selectedSportFilter: 'Roller Skating', // Active sport in Coach Grid
   selectedDate: new Date().toISOString().slice(0, 10),
   usersList: [],
@@ -389,7 +393,9 @@ const ui = {
 
   toggleMobileMenu() {
     const menu = document.getElementById('mobile-nav');
-    if (menu) menu.classList.toggle('hidden');
+    if (!menu) return;
+    const isOpen = !menu.classList.toggle('hidden');
+    document.getElementById('mobile-menu-btn')?.setAttribute('aria-expanded', String(isOpen));
   },
 
   togglePasswordVisibility(inputId) {
@@ -400,9 +406,13 @@ const ui = {
   },
 
   applyCustomLogo(logoUrl) {
-    const imgEl = document.getElementById('header-logo-image');
-    const defaultCrest = document.getElementById('header-default-crest');
-    if (imgEl && defaultCrest) {
+    [
+      ['header-logo-image', 'header-default-crest'],
+      ['footer-logo-image', 'footer-default-crest']
+    ].forEach(([imageId, crestId]) => {
+      const imgEl = document.getElementById(imageId);
+      const defaultCrest = document.getElementById(crestId);
+      if (!imgEl || !defaultCrest) return;
       if (logoUrl) {
         imgEl.src = logoUrl;
         imgEl.classList.remove('hidden');
@@ -412,7 +422,7 @@ const ui = {
         imgEl.classList.add('hidden');
         defaultCrest.classList.remove('hidden');
       }
-    }
+    });
   },
 
   initLogo() {
@@ -462,6 +472,9 @@ const router = {
         this.render();
       }
     });
+    window.addEventListener('hashchange', () => {
+      if (!state.user) this.updatePublicNav();
+    });
     this.render();
   },
 
@@ -496,6 +509,27 @@ const router = {
 
     this.renderBottomNav();
     root.innerHTML = this.renderPublicLanding();
+    this.updatePublicNav();
+  },
+
+  updatePublicNav() {
+    const section = location.hash.match(/^#([^/]+)/)?.[1] || 'home';
+    document.querySelectorAll('.public-desktop-nav a, .public-mobile-nav a').forEach((link) => {
+      if (link.hash === `#${section}`) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    const homeView = document.getElementById('public-home-view');
+    const detailView = document.getElementById('public-detail-view');
+    if (!homeView || !detailView) return;
+
+    const activeDetail = [...detailView.querySelectorAll('[data-public-page]')]
+      .find((page) => page.dataset.publicPage === section) || null;
+    homeView.hidden = Boolean(activeDetail);
+    detailView.hidden = !activeDetail;
+    detailView.querySelectorAll('[data-public-page]').forEach((page) => {
+      page.hidden = page !== activeDetail;
+    });
+    if (activeDetail) window.scrollTo(0, 0);
   },
 
   renderAuthButtons() {
@@ -504,7 +538,7 @@ const router = {
 
     if (!state.user) {
       container.innerHTML = `
-        <button onclick="window.ui.openLoginModal()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-md shadow-brand-600/30 transition flex items-center gap-2">
+        <button aria-label="Sign in" title="Sign in" onclick="window.ui.openLoginModal()" class="public-sign-in-button px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-md shadow-brand-600/30 transition flex items-center gap-2">
           <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
         </button>
       `;
@@ -1014,8 +1048,8 @@ const router = {
   // -----------------------------------------------------------
   renderPublicLanding() {
     const info = state.academyInfo || {
-      startedYear: '2014',
-      aboutText: 'Vendhan Sports Academy is a premier athletic institution.',
+      startedYear: '',
+      aboutText: '',
       sportsAvailable: ACADEMY_SPORTS.map((s) => s.name),
       achievements: [],
       weeklySchedule: [],
@@ -1023,205 +1057,273 @@ const router = {
       gallery: []
     };
 
+    const schedules = Array.isArray(info.weeklySchedule) ? info.weeklySchedule : [];
     const filteredSchedule = state.scheduleDayFilter === 'All'
-      ? (info.weeklySchedule || [])
-      : (info.weeklySchedule || []).filter((s) => s.day === state.scheduleDayFilter);
-
+      ? schedules
+      : schedules.filter((session) => session.day === state.scheduleDayFilter);
+    const achievements = Array.isArray(info.achievements) ? info.achievements : [];
+    const events = Array.isArray(info.events) ? info.events : [];
+    const gallery = Array.isArray(info.gallery) ? info.gallery : [];
+    const sports = Array.isArray(info.sportsAvailable) && info.sportsAvailable.length
+      ? info.sportsAvailable
+      : ACADEMY_SPORTS.map((sport) => sport.name);
+    const sportPhotos = {
+      'Roller Skating': '/images/sports/roller-skating.jpg',
+      Archery: '/images/sports/archery.jpg',
+      Football: '/images/sports/football.jpg',
+      Yoga: '/images/sports/yoga.jpg',
+      'Physical Fitness': '/images/sports/physical-fitness.jpg',
+      Silambam: '/images/sports/silambam.jpg'
+    };
+    const sportCards = ACADEMY_SPORTS
+      .filter((sport) => sports.includes(sport.name))
+      .map((sport) => ({ ...sport, image: sportPhotos[sport.name] }));
     const days = ['All', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
     const getSportIcon = (sportName) => {
-      const match = ACADEMY_SPORTS.find((s) => s.name.toLowerCase() === (sportName || '').toLowerCase());
+      const name = (sportName || '').toLowerCase();
+      const match = ACADEMY_SPORTS.find((sport) =>
+        name === sport.name.toLowerCase() ||
+        name.includes(sport.name.toLowerCase()) ||
+        sport.name.toLowerCase().includes(name)
+      );
       return match ? match.icon : 'fa-trophy';
     };
+    const activeStudents = info.activeStudentCount == null || !Number.isFinite(Number(info.activeStudentCount))
+      ? '—'
+      : Number(info.activeStudentCount).toLocaleString('en-IN');
+    const weekdayOrder = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const nextSchedule = [...schedules].sort((a, b) => {
+      const rank = (session) => {
+        const sessionDay = weekdayOrder.indexOf(session.day);
+        const timeMatch = String(session.time).match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+        if (sessionDay < 0 || !timeMatch) return Number.POSITIVE_INFINITY;
+        const hour = Number(timeMatch[1]) % 12 + (timeMatch[3].toUpperCase() === 'PM' ? 12 : 0);
+        const minute = hour * 60 + Number(timeMatch[2]);
+        let dayOffset = (sessionDay - now.getDay() + 7) % 7;
+        if (dayOffset === 0 && minute <= now.getHours() * 60 + now.getMinutes()) dayOffset = 7;
+        return dayOffset * 1440 + minute;
+      };
+      return rank(a) - rank(b);
+    });
+    const visibleSchedule = state.publicScheduleExpanded ? filteredSchedule : nextSchedule.slice(0, 3);
+    const sortedAchievements = [...achievements].sort((a, b) => Number(b.year) - Number(a.year));
+    const visibleAchievements = state.publicAchievementsExpanded ? sortedAchievements : sortedAchievements.slice(0, 2);
+    const orderedEvents = [...events].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const featuredEvent = orderedEvents.find((event) => String(event.date) >= today) || orderedEvents[0];
+    const visibleEvents = state.publicEventsExpanded ? orderedEvents : featuredEvent ? [featuredEvent] : [];
+    const formatEventDate = (dateValue) => {
+      const date = new Date(`${dateValue}T00:00:00`);
+      return Number.isNaN(date.getTime())
+        ? dateValue
+        : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    };
+    const heroImage = '/images/sports/hero.jpg';
+    const eventPhoto = gallery[1] || '/images/sports/football.jpg';
+    const galleryPhoto = gallery[0] || '/images/sports/hero.jpg';
 
     return `
-      <div class="space-y-16 pb-16">
+      <div class="public-home">
+        <div id="public-home-view">
+          <div class="public-home-card">
+            <section id="home" class="public-hero">
+            <div id="about" class="public-hero-copy">
+              <span class="public-eyebrow"><i class="fa-solid fa-award" aria-hidden="true"></i> Excellence in Sports</span>
+              <h1>Train. Play. Achieve.</h1>
+              <p>Skating · Archery · Football · Yoga · Fitness · Silambam</p>
+              <a class="public-button public-button-primary" href="#disciplines">Explore Sports <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <figure class="public-hero-art">
+              <img src="${heroImage}" alt="Young athlete practising roller skating" onerror="this.onerror=null;this.src='/images/sports/hero.jpg'" />
+              <span class="public-hero-stamp"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Play · Learn · Grow</span>
+            </figure>
+          </section>
 
-        <!-- Hero Banner -->
-        <section class="relative rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-xl p-8 sm:p-14 lg:p-20 hero-glow">
-          <div class="relative z-10 max-w-3xl space-y-6">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-bold tracking-wide uppercase">
-              <i class="fa-solid fa-award text-brand-600"></i> Established in ${info.startedYear} • 6 Core Disciplines
-            </div>
-            
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 font-display leading-tight">
-              Forging Champions in <span class="text-brand-600">Skating, Archery, Football, Yoga, Fitness & Silambam</span>
-            </h1>
+          <section class="public-stats" aria-label="Academy statistics">
+            <article class="public-stat-card">
+              <span class="public-stat-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+              <strong>${activeStudents}</strong><span>Active Students</span>
+            </article>
+            <article class="public-stat-card">
+              <span class="public-stat-icon"><i class="fa-solid fa-trophy" aria-hidden="true"></i></span>
+              <strong>${achievements.length.toLocaleString('en-IN')}</strong><span>Achievements</span>
+            </article>
+            <article class="public-stat-card">
+              <span class="public-stat-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span>
+              <strong>${info.startedYear || '—'}</strong><span>Since</span>
+            </article>
+          </section>
 
-            <p class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl font-normal">
-              ${info.aboutText}
-            </p>
-
-            <div class="flex flex-wrap gap-4 pt-2">
-              <a href="#disciplines" class="px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold shadow-md shadow-brand-600/30 transition flex items-center gap-2">
-                <span>Explore 6 Disciplines</span>
-                <i class="fa-solid fa-arrow-down text-xs"></i>
-              </a>
-              <button onclick="window.ui.openLoginModal()" class="px-6 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold border border-slate-300 transition flex items-center gap-2">
-                <i class="fa-solid fa-lock text-brand-600"></i>
-                <span>Portal Login</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4 mt-12 pt-8 border-t border-slate-200">
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-3xl font-black text-brand-600 font-display">6</div>
-              <div class="text-xs text-slate-600 font-semibold mt-1">Core Sports Disciplines</div>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-3xl font-black text-slate-900 font-display">500+</div>
-              <div class="text-xs text-slate-600 font-semibold mt-1">Tournament Medals Won</div>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-3xl font-black text-sportsGreen-600 font-display">100%</div>
-              <div class="text-xs text-slate-600 font-semibold mt-1">Certified Master Coaches</div>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-3xl font-black text-amber-600 font-display">${info.startedYear}</div>
-              <div class="text-xs text-slate-600 font-semibold mt-1">Founded Year</div>
-            </div>
-          </div>
-        </section>
-
-<!-- Weekly Schedule Timetable -->
-        <section id="schedule" class="space-y-6 scroll-mt-24">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <div class="inline-flex items-center gap-2 text-xs font-bold text-brand-600 uppercase tracking-wider">
-                <i class="fa-solid fa-calendar-days"></i> Training Timetable
-              </div>
-              <h2 class="text-3xl font-extrabold text-slate-900 font-display mt-1">Weekly Training Schedule</h2>
-        
-            </div>
-
-            <div class="flex flex-wrap gap-1.5 p-1 rounded-xl bg-white border border-slate-200 shadow-xs">
-              ${days.map((day) => `
-                <button onclick="window.router.filterSchedule('${day}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                  state.scheduleDayFilter === day
-                    ? 'bg-brand-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }">
-                  ${day}
-                </button>
+          <section id="disciplines" class="public-section">
+            <div class="public-section-heading"><h2>Our Sports</h2></div>
+            <div class="public-sport-photo-grid">
+              ${sportCards.map((sport) => `
+                <a class="public-sport-photo-card" href="#schedule">
+                  <img src="${sport.image}" alt="${sport.name} training" loading="eager" onerror="this.onerror=null;this.src='/images/sports/hero.jpg'" />
+                  <span>${sport.name}</span>
+                </a>
               `).join('')}
             </div>
-          </div>
+          </section>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${filteredSchedule.length === 0 ? `
-              <div class="col-span-full p-8 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
-                No training sessions scheduled for ${state.scheduleDayFilter}.
+          <section class="public-quick-access" aria-label="Quick access">
+            <div class="public-section-heading"><h2>Quick Access</h2></div>
+            <div class="public-quick-grid">
+              <a class="public-quick-card" href="#schedule">
+                <span class="public-quick-icon"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i></span>
+                <span><strong>Training Schedule</strong><small>${schedules.length} sessions</small></span>
+                <i class="fa-solid fa-arrow-right public-quick-arrow" aria-hidden="true"></i>
+              </a>
+              <a class="public-quick-card" href="#achievements">
+                <span class="public-quick-icon"><i class="fa-solid fa-trophy" aria-hidden="true"></i></span>
+                <span><strong>Achievements</strong><small>${achievements.length} records</small></span>
+                <i class="fa-solid fa-arrow-right public-quick-arrow" aria-hidden="true"></i>
+              </a>
+              <a class="public-quick-card" href="#events">
+                <img src="${eventPhoto}" alt="" onerror="this.onerror=null;this.src='/images/sports/football.jpg'" />
+                <span><strong>Upcoming Events</strong><small>${featuredEvent ? formatEventDate(featuredEvent.date) : 'View events'}</small></span>
+                <i class="fa-solid fa-arrow-right public-quick-arrow" aria-hidden="true"></i>
+              </a>
+              <a class="public-quick-card" href="#gallery">
+                <img src="${galleryPhoto}" alt="" onerror="this.onerror=null;this.src='/images/sports/hero.jpg'" />
+                <span><strong>Photo Gallery</strong><small>${gallery.length} photos</small></span>
+                <i class="fa-solid fa-arrow-right public-quick-arrow" aria-hidden="true"></i>
+              </a>
+            </div>
+          </section>
+          </div>
+        </div>
+
+        <div id="public-detail-view" class="public-detail-view" hidden>
+          <div class="public-home-card public-details-card">
+            <div class="public-home-details">
+            <section id="schedule" class="public-detail-section" data-public-page="schedule">
+              <a class="public-back-link" href="#home"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Home</a>
+              <div class="public-section-heading">
+                <h2>Training Schedule</h2>
+                ${schedules.length > 3 ? `
+                  <button type="button" class="public-text-link" aria-expanded="${state.publicScheduleExpanded}" onclick="window.router.togglePublicSchedule()">
+                    ${state.publicScheduleExpanded ? 'Show Less' : 'View Full Schedule'}
+                  </button>
+                ` : ''}
               </div>
-            ` : filteredSchedule.map((s) => `
-              <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-brand-300 transition flex items-start gap-4">
-                <div class="w-12 h-12 rounded-xl bg-brand-50 flex items-center justify-center text-brand-600 shrink-0 text-xl border border-brand-200">
-                  <i class="fa-solid ${getSportIcon(s.sport)}"></i>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between mb-1">
-                    <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-100 text-brand-800 border border-brand-200">
-                      ${s.day}
+              ${state.publicScheduleExpanded ? `<div class="public-day-filters" aria-label="Filter schedule by day">
+                ${days.map((day) => `
+                  <button type="button" aria-pressed="${state.scheduleDayFilter === day}" onclick="window.router.filterSchedule('${day}')" class="${state.scheduleDayFilter === day ? 'is-selected' : ''}">
+                    ${day === 'All' ? 'All days' : day}
+                  </button>
+                `).join('')}
+              </div>` : ''}
+              <div class="public-schedule-grid">
+                ${visibleSchedule.length === 0 ? `
+                  <p class="public-empty-state">No training sessions scheduled for ${state.scheduleDayFilter}.</p>
+                ` : visibleSchedule.map((session) => `
+                  <article class="public-schedule-card">
+                    <span class="public-schedule-icon"><i class="fa-solid ${getSportIcon(session.sport)}" aria-hidden="true"></i></span>
+                    <span class="public-schedule-copy">
+                      <span class="public-schedule-day">${session.day}</span>
+                      <strong>${session.sport}</strong>
+                      <small><i class="fa-regular fa-clock" aria-hidden="true"></i> ${session.time}</small>
                     </span>
-                    <span class="text-xs text-slate-500 font-mono font-semibold"><i class="fa-regular fa-clock mr-1 text-slate-400"></i>${s.time}</span>
-                  </div>
-                  <h4 class="font-bold text-slate-900 text-base truncate">${s.sport}</h4>
-                  <p class="text-xs text-slate-600 mt-1 flex items-center gap-1.5 font-medium">
-                    <i class="fa-solid fa-user-tie text-brand-600 text-[11px]"></i> Coach: <span class="text-slate-800">${s.coach}</span>
-                  </p>
-                </div>
+                  </article>
+                `).join('')}
               </div>
-            `).join('')}
-          </div>
-        </section>
+            </section>
 
-        <!-- Achievements -->
-        <section id="achievements" class="space-y-8 scroll-mt-24">
-          <div class="text-center max-w-2xl mx-auto space-y-3">
-            <div class="inline-flex items-center gap-2 text-xs font-bold text-amber-600 uppercase tracking-wider">
-              <i class="fa-solid fa-trophy"></i> Hall of Fame
+            <section id="achievements" class="public-detail-section" data-public-page="achievements">
+              <a class="public-back-link" href="#home"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Home</a>
+              <div class="public-section-heading">
+                <h2>Achievements</h2>
+                ${achievements.length > 2 ? `
+                  <button type="button" class="public-text-link" aria-expanded="${state.publicAchievementsExpanded}" onclick="window.router.togglePublicAchievements()">
+                    ${state.publicAchievementsExpanded ? 'Show Less' : 'View All'}
+                  </button>
+                ` : ''}
+              </div>
+              <div class="public-achievement-grid">
+                ${visibleAchievements.length ? visibleAchievements.map((achievement) => `
+                  <article class="public-achievement-card">
+                    <span class="public-achievement-icon"><i class="fa-solid fa-trophy" aria-hidden="true"></i></span>
+                    <span class="public-achievement-year">${achievement.year}</span>
+                    <h3>${achievement.title}</h3>
+                  </article>
+                `).join('') : '<p class="public-empty-state">No achievements available.</p>'}
+              </div>
+            </section>
+
+            <section id="events" class="public-detail-section public-events" data-public-page="events">
+              <a class="public-back-link" href="#home"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Home</a>
+              <div class="public-section-heading">
+                <h2>Upcoming Events</h2>
+                ${events.length > 1 ? `
+                  <button type="button" class="public-text-link" aria-expanded="${state.publicEventsExpanded}" onclick="window.router.togglePublicEvents()">
+                    ${state.publicEventsExpanded ? 'Show Less' : 'View All'}
+                  </button>
+                ` : ''}
+              </div>
+              ${visibleEvents.length ? `
+                <div class="public-event-list">
+                  ${visibleEvents.map((event) => `
+                    <article class="public-event-row">
+                      <span>${formatEventDate(event.date)}</span><strong>${event.name}</strong><small>${event.location}</small>
+                      <a href="#contact" aria-label="Ask about ${event.name}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    </article>
+                  `).join('')}
+                </div>
+              ` : '<p class="public-empty-state">No events scheduled.</p>'}
+            </section>
+
+            <section id="gallery" class="public-detail-section" data-public-page="gallery">
+              <a class="public-back-link" href="#home"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Home</a>
+              <div class="public-section-heading">
+                <h2>Photo Gallery</h2>
+                ${gallery.length > 4 ? `
+                  <button type="button" class="public-text-link" aria-expanded="${state.publicGalleryExpanded}" onclick="window.router.togglePublicGallery()">
+                    ${state.publicGalleryExpanded ? 'Show Less' : 'View Gallery'}
+                  </button>
+                ` : ''}
+              </div>
+              ${gallery.length ? `
+                <div class="public-gallery-grid ${state.publicGalleryExpanded ? 'is-expanded' : 'is-preview'}">
+                  ${gallery.map((image, index) => `
+                    <figure class="public-gallery-item">
+                      <img src="${image}" alt="Vendhan Sports Academy photo ${index + 1}" loading="lazy" onerror="this.onerror=null;this.src='/images/sports/hero.jpg'" />
+                    </figure>
+                  `).join('')}
+                </div>
+              ` : '<p class="public-empty-state">Academy photographs will appear here.</p>'}
+            </section>
             </div>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 font-display">Major Achievements</h2>
-        
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            ${(info.achievements || []).map((ach) => `
-              <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-amber-400 transition flex items-start gap-4">
-                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center text-xl shrink-0">
-                  <i class="fa-solid fa-medal"></i>
-                </div>
-                <div class="space-y-1">
-                  <div class="inline-block text-xs font-extrabold text-amber-700 tracking-wider">
-                    ${ach.year} CHAMPIONSHIP
-                  </div>
-                  <h3 class="text-base font-bold text-slate-900">${ach.title}</h3>
-                
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </section>
-
-        <!-- Events -->
-        <section id="events" class="space-y-8 scroll-mt-24">
-          <div class="text-center max-w-2xl mx-auto space-y-3">
-            <div class="inline-flex items-center gap-2 text-xs font-bold text-brand-600 uppercase tracking-wider">
-              <i class="fa-solid fa-bullhorn"></i> Tournaments & Trials
-            </div>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 font-display">Upcoming Events & Meets</h2>
-            <p class="text-slate-500 text-sm">Official selection trials, invitational meets, and championship schedules.</p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            ${(info.events || []).map((ev) => `
-              <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-slate-300 transition flex items-start gap-4">
-                <div class="p-3 rounded-xl bg-brand-50 border border-brand-200 text-center min-w-[70px] shrink-0">
-                  <div class="text-xs uppercase text-brand-700 font-bold tracking-wider">${new Date(ev.date).toLocaleString('default', { month: 'short' })}</div>
-                  <div class="text-2xl font-black text-brand-600 font-display">${new Date(ev.date).getDate() || '15'}</div>
-                </div>
-                <div class="space-y-1">
-                  <h3 class="text-base font-bold text-slate-900">${ev.name}</h3>
-                  <p class="text-xs text-slate-600 flex items-center gap-1.5 font-medium">
-                    <i class="fa-solid fa-location-dot text-brand-600"></i> ${ev.location}
-                  </p>
-                
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </section>
-
-        <!-- Gallery -->
-        <section id="gallery" class="space-y-8 scroll-mt-24">
-          <div class="text-center max-w-2xl mx-auto space-y-3">
-            <div class="inline-flex items-center gap-2 text-xs font-bold text-brand-600 uppercase tracking-wider">
-              <i class="fa-solid fa-camera"></i> Life at Vendhan Academy
-            </div>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 font-display">Photo Gallery Showcase</h2>
-        
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            ${(info.gallery || []).map((imgUrl, i) => `
-              <div class="group relative rounded-2xl overflow-hidden aspect-[4/3] border border-slate-200 shadow-sm bg-white">
-                <img src="${imgUrl}" alt="Academy Photo ${i + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-4">
-                  <span class="text-xs text-white font-medium flex items-center gap-2">
-                    <i class="fa-solid fa-magnifying-glass-plus text-brand-400"></i> Vendhan Sports Academy
-                  </span>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </section>
-
+        </div>
       </div>
     `;
   },
 
   filterSchedule(day) {
     state.scheduleDayFilter = day;
+    this.render();
+  },
+
+  togglePublicSchedule() {
+    state.publicScheduleExpanded = !state.publicScheduleExpanded;
+    if (!state.publicScheduleExpanded) state.scheduleDayFilter = 'All';
+    this.render();
+  },
+
+  togglePublicAchievements() {
+    state.publicAchievementsExpanded = !state.publicAchievementsExpanded;
+    this.render();
+  },
+
+  togglePublicEvents() {
+    state.publicEventsExpanded = !state.publicEventsExpanded;
+    this.render();
+  },
+
+  togglePublicGallery() {
+    state.publicGalleryExpanded = !state.publicGalleryExpanded;
     this.render();
   },
 
