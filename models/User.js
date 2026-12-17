@@ -2,6 +2,13 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { getIsMongoConnected, getLocalStore, persistLocalStore } from './dbAdapter.js';
+import { TRAINING_GROUP_KEYS, deriveTrainingGroup, normalizeTrainingGroup } from './trainingGroups.js';
+
+const USER_SPORTS = ['Roller Skating', 'Archery', 'Badminton', 'Football', 'Yoga', 'Physical Fitness', 'Silambam', 'All'];
+const EnrollmentSchema = new mongoose.Schema({
+  sport: { type: String, enum: USER_SPORTS, required: true },
+  trainingGroup: { type: String, enum: [...TRAINING_GROUP_KEYS, ''], default: '' }
+}, { _id: false });
 
 const UserSchema = new mongoose.Schema({
   username: {
@@ -27,8 +34,26 @@ const UserSchema = new mongoose.Schema({
   },
   sport: {
     type: String,
-    enum: ['Roller Skating', 'Archery', 'Football', 'Yoga', 'Physical Fitness', 'Silambam', 'All'],
+    enum: ['Roller Skating', 'Archery', 'Badminton', 'Football', 'Yoga', 'Physical Fitness', 'Silambam', 'All'],
     default: 'Physical Fitness'
+  },
+  batch: {
+    type: String,
+    enum: ['Batch 1', 'Batch 2', ''],
+    default: ''
+  },
+  trainingGroup: {
+    type: String,
+    enum: [...TRAINING_GROUP_KEYS, ''],
+    default: ''
+  },
+  enrollments: {
+    type: [EnrollmentSchema],
+    default: []
+  },
+  monthlyFee: {
+    type: Number,
+    default: 0
   },
   phone: {
     type: String,
@@ -75,7 +100,7 @@ const UserSchema = new mongoose.Schema({
     default: ''
   },
   email: { type: String, default: '' },
-  status: { type: String, enum: ['Active', 'Inactive'], default: 'Active' },
+  status: { type: String, enum: ['Active', 'Inactive', 'Archived'], default: 'Active' },
   kitType: { type: String, default: 'No Kit' },
   assignedCoach: { type: String, default: '' },
   // Tuition / Academy Fees
@@ -106,15 +131,16 @@ const UserSchema = new mongoose.Schema({
   }
 });
 
-// Pre-save hook to hash password
-UserSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+// Pre-save hook to hash password (Mongoose 9.x compatible: no next callback)
+UserSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
+  // Skip re-hashing if password is already bcrypt-hashed
+  if (typeof this.password === 'string' && this.password.startsWith('$2')) return;
   try {
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);
-    next();
   } catch (err) {
-    next(err);
+    throw err;
   }
 });
 
@@ -233,6 +259,18 @@ class UserModelWrapper {
     return UserModelWrapper.enrichDoc(current);
   }
 
+  static async findByIdAndDelete(id) {
+    if (getIsMongoConnected()) {
+      return await MongoUserModel.findByIdAndDelete(id);
+    }
+    const store = getLocalStore();
+    const index = store.users.findIndex((u) => u._id === id || u.id === id);
+    if (index === -1) return null;
+    const [removed] = store.users.splice(index, 1);
+    persistLocalStore();
+    return UserModelWrapper.enrichDoc(removed);
+  }
+
   static async create(userData) {
     let hashedPassword = userData.password;
     if (hashedPassword && !hashedPassword.startsWith('$2')) {
@@ -282,8 +320,21 @@ class UserModelWrapper {
       profilePhoto: userData.profilePhoto || '',
      email: userData.email || '',
      status: userData.status || 'Active',
-     kitType: userData.kitType || 'No Kit',
-     assignedCoach: userData.assignedCoach || '',
+      kitType: userData.kitType || 'No Kit',
+      assignedCoach: userData.assignedCoach || '',
+      batch: ['Batch 1', 'Batch 2'].includes(userData.batch) ? userData.batch : '',
+      trainingGroup: normalizeTrainingGroup(userData.trainingGroup),
+      enrollments: Array.isArray(userData.enrollments)
+        ? userData.enrollments.map((enrollment) => ({
+          sport: enrollment.sport,
+          trainingGroup: normalizeTrainingGroup(enrollment.trainingGroup)
+        }))
+        : userData.role === 'student'
+          ? [{ sport: userData.sport || 'Physical Fitness', trainingGroup: normalizeTrainingGroup(userData.trainingGroup) }]
+          : [],
+      monthlyFee: Number(userData.monthlyFee) > 0
+        ? Number(userData.monthlyFee)
+        : (totalFee > 0 ? Math.round(totalFee / 12) : 0),
       fees: {
         total: totalFee,
         paid: paidFee,
@@ -330,6 +381,17 @@ class UserModelWrapper {
     if (!doc.fees) {
       doc.fees = { total: 0, paid: 0, due: 0, paymentMethod: '' };
     }
+    if (!doc.batch) doc.batch = '';
+    doc.trainingGroup = deriveTrainingGroup(doc);
+    if (Array.isArray(doc.enrollments)) {
+      doc.enrollments = doc.enrollments.map((enrollment) => ({
+        sport: enrollment.sport,
+        trainingGroup: normalizeTrainingGroup(enrollment.trainingGroup)
+      }));
+    }
+    if (!Number(doc.monthlyFee) && doc.fees?.total > 0) {
+      doc.monthlyFee = Math.round((doc.fees.total || 0) / 12);
+    }
     if (doc.fees && doc.fees.paymentMethod === undefined) doc.fees.paymentMethod = '';
     if (doc.kitFees && doc.kitFees.paymentMethod === undefined) doc.kitFees.paymentMethod = '';
     doc.comparePassword = async function (candidatePassword) {
@@ -354,6 +416,10 @@ class UserModelWrapper {
         status: doc.status,
         kitType: doc.kitType,
         assignedCoach: doc.assignedCoach,
+        batch: doc.batch || '',
+        trainingGroup: normalizeTrainingGroup(doc.trainingGroup),
+        enrollments: doc.enrollments,
+        monthlyFee: Number(doc.monthlyFee || 0),
         fees: doc.fees,
         kitFees: doc.kitFees,
         coachSalary: doc.coachSalary

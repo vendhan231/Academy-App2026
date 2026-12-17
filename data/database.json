@@ -1,6 +1,2599 @@
 {
   "users": [
     {
+      "_id": "usr_9e7d7953-363",
+      "username": "vinithraj",
+      "password": "$2b$10$Db3aZlVS2zihp5PF7N.fge3O4w8or.FB6SK59ClydnAXo6xfOE4bm",
+      "role": "student",
+      "name": "Vinithraj",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:19.640Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:19.724Z"
+    },
+    {
+      "_id": "usr_a5f4ed9a-1b2",
+      "username": "madhudrashan",
+      "password": "$2b$10$t.oi4FaNeVDIyC/Pb6nIPeIYpvoIIrwELzMjgN6r0vxbnJgwe432i",
+      "role": "student",
+      "name": "Madhudrashan",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:19.553Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:19.633Z"
+    },
+    {
+      "_id": "usr_90150d79-ea7",
+      "username": "ponshivani",
+      "password": "$2b$10$SkE6uWp8hK/gJSFNzvG6a.W.Jm0maNUZzegi1/6FvXTPHk2XGa2qK",
+      "role": "student",
+      "name": "Ponshivani",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:19.462Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:19.547Z"
+    },
+    {
+      "_id": "usr_9d59f8e8-2b4",
+      "username": "arnav",
+      "password": "$2b$10$MKBKFtsaMohaCfN4iBdqKuAEhMV7nzfbj6ECRWfwBEs8Z580nYHoO",
+      "role": "student",
+      "name": "Arnav",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:19.353Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:19.456Z"
+    },
+    {
+      "_id": "usr_5811d730-d61",
+      "username": "yalzhinban",
+      "password": "$2b$10$zwvdYh96z2UMolSWLcRJCeBwrGQ5nAytZAlzPgIA4nB4.nlIy4G8C",
+      "role": "student",
+      "name": "Yalzhinban",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:19.245Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:19.344Z"
+    },
+    {
+      "_id": "usr_e05cd14a-d50",
+      "username": "priyadharshini",
+      "password": "$2b$10$QemVE8BGYSU.gm5nsh57BueoipVlw0PY0mA8Gf/20zdadZ4DGtUy.",
+      "role": "student",
+      "name": "Priyadharshini",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:19.159Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:19.240Z"
+    },
+    {
+      "_id": "usr_5b3818ef-503",
+      "username": "selva-mithran",
+      "password": "$2b$10$33dp8JdAxF0xr16JMq00XukDAIrbstolxjWfy8EkZlB7.Wrky/Mw6",
+      "role": "student",
+      "name": "Selva Mithran",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:19.071Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:19.153Z"
+    },
+    {
+      "_id": "usr_4cced3c0-588",
+      "username": "srinithi",
+      "password": "$2b$10$qxiHcJNgkUVL3UjR7TQYyOeig8kdDv/mIAd0g4okcpbmxBb4yQNp2",
+      "role": "student",
+      "name": "Srinithi",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:18.975Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:19.061Z"
+    },
+    {
+      "_id": "usr_a9fbbfff-591",
+      "username": "yugan",
+      "password": "$2b$10$S0h.l82ADwUdXuME9hR21upyGhSWq.fIsYTMwuZ0wiX7L8Ypx.Nzi",
+      "role": "student",
+      "name": "Yugan",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:18.883Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:18.970Z"
+    },
+    {
+      "_id": "usr_5387d7e6-7fc",
+      "username": "shathiriyan",
+      "password": "$2b$10$.n2CBJLHOgPQbaaaNBJPcu1JptddyU.yRliFVzeNz9y/22FV3J0X.",
+      "role": "student",
+      "name": "Shathiriyan",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:18.795Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:18.877Z"
+    },
+    {
+      "_id": "usr_1d303804-0ce",
+      "username": "chanakkiyan",
+      "password": "$2b$10$cZDQVtH1RphLBEKo2wkmxuJH6BQo.jMwBOuU775MPvboZJ2S6YvJ6",
+      "role": "student",
+      "name": "Chanakkiyan",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:18.709Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:18.790Z"
+    },
+    {
+      "_id": "usr_04150ad0-68c",
+      "username": "ethan",
+      "password": "$2b$10$M3ZtA1DwSzb/Lo6ZrBG70OeQOVfrX0YuPxQrRRtsg9RTZw8ImjHrq",
+      "role": "student",
+      "name": "Ethan",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:18.623Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:18.704Z"
+    },
+    {
+      "_id": "usr_1f86ff59-221",
+      "username": "malar",
+      "password": "$2b$10$1UYC8MLWfz8gE4Pyc5ijGegR5hN.iRb8Z8/zxLp7VV0AoLcJ0GZou",
+      "role": "student",
+      "name": "Malar",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:18.535Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:18.616Z"
+    },
+    {
+      "_id": "usr_aada2b31-3e0",
+      "username": "harshit",
+      "password": "$2b$10$hB6AsTCyiNG2OeoLRjcN6Oeu8Rn/sGT7k6syIwVMmbLESBrXT2RFW",
+      "role": "student",
+      "name": "Harshit",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:18.438Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-seniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:18.529Z"
+    },
+    {
+      "_id": "usr_83db5848-19a",
+      "username": "marreash",
+      "password": "$2b$10$rdSxVHwXDag5Qo5umkihYuvujWZ8KQu15Y7JHWg/fw6FcdV6bP.eK",
+      "role": "student",
+      "name": "Marreash",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:18.331Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:18.432Z"
+    },
+    {
+      "_id": "usr_de86b370-66b",
+      "username": "adeeash",
+      "password": "$2b$10$5Qhe7jLPfdHyqjgc.zp7Xegl/tU17mNR.dIZ4UUwxmVo6/q24g3sC",
+      "role": "student",
+      "name": "Adeeash",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:18.184Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:18.313Z"
+    },
+    {
+      "_id": "usr_fcc8cf52-92c",
+      "username": "harinevas",
+      "password": "$2b$10$MbQ30IdHK0yFYqPBF5QlH.gsp7MQ91TwbOkILJEcdEc6nVJ2XYasq",
+      "role": "student",
+      "name": "Harinevas",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:18.072Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:18.176Z"
+    },
+    {
+      "_id": "usr_497f6f3f-581",
+      "username": "yazhidazh",
+      "password": "$2b$10$lxnQIXr81TqazDBPjoCcFeFjzONOS2C8xIwSaqmcDQdgYmCCIuc5K",
+      "role": "student",
+      "name": "Yazhidazh",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:17.972Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:18.065Z"
+    },
+    {
+      "_id": "usr_6510334c-de5",
+      "username": "samrakshan",
+      "password": "$2b$10$0W4RlxFqwZ7MHd94.KL4A.Wl5grdxRfWCcAuKazT11sZMv0Y/AJE6",
+      "role": "student",
+      "name": "Samrakshan",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:17.871Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:17.961Z"
+    },
+    {
+      "_id": "usr_5cb62f93-494",
+      "username": "sahas",
+      "password": "$2b$10$1nyfyOWdCfxFqpDXjlkAXuaJNWOh3ysfl.5RZD1qeKPnLzm8Y96JC",
+      "role": "student",
+      "name": "Sahas",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:17.781Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:17.862Z"
+    },
+    {
+      "_id": "usr_f1244c13-0cb",
+      "username": "jaswin",
+      "password": "$2b$10$dv7ltIfu9/t/6.fR.XnuEupzuFPjYZ.RLufJKixm43PTMdfOtSTpO",
+      "role": "student",
+      "name": "Jaswin",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:17.694Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:17.774Z"
+    },
+    {
+      "_id": "usr_304b70c7-88e",
+      "username": "naval-vishagan",
+      "password": "$2b$10$XWRWvMrSYMCd2KDnJGWiZedRWiLAxhprSNMRe3dZ6QKU1g6uL2b5a",
+      "role": "student",
+      "name": "Naval Vishagan",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:17.602Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:17.683Z"
+    },
+    {
+      "_id": "usr_ed9ad912-653",
+      "username": "sanjeev",
+      "password": "$2b$10$5Yd6q.zusHlPxAqoLGaw2uGkB8dhCUIKEBVsY5Z4lpbn5GzZ5bjsW",
+      "role": "student",
+      "name": "Sanjeev",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:17.512Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:17.597Z"
+    },
+    {
+      "_id": "usr_928b48a3-740",
+      "username": "sanjay",
+      "password": "$2b$10$yU0wxvTb3XBpouqfFIpTFOkzar85pMggWpWH4jXkSEI7Mdzt9N4Mm",
+      "role": "student",
+      "name": "sanjay",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:17.417Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:17.507Z"
+    },
+    {
+      "_id": "usr_8e73f24f-86d",
+      "username": "iniya",
+      "password": "$2b$10$s/QeE3aB7h3Lw0xm98ChRejdw1disga4FtMvtrlJ39scdwiZ2lzB2",
+      "role": "student",
+      "name": "Iniya",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:17.321Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:17.407Z"
+    },
+    {
+      "_id": "usr_24a876a7-d79",
+      "username": "sai-yugan",
+      "password": "$2b$10$YbEe1AX9eEMrm3DKZB.gwe6Bf32.RSlcwa4eDsyw7l/X0Y/l5GO12",
+      "role": "student",
+      "name": "Sai Yugan",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:17.226Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:17.312Z"
+    },
+    {
+      "_id": "usr_509b1188-e8a",
+      "username": "kavishnu-kumar",
+      "password": "$2b$10$USQOSW.RWEgUIAW3fBEAieUbTbSmRjTgxfvjJBuUmbAL/LmdbD2Sa",
+      "role": "student",
+      "name": "Kavishnu Kumar",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:17.119Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:17.218Z"
+    },
+    {
+      "_id": "usr_9aa355fd-c92",
+      "username": "hathiratha",
+      "password": "$2b$10$9kJKb9wNpY6lMPe4CO4gSuWwTQGrM2ODL4pRBdnXer2cY2n5l2hfK",
+      "role": "student",
+      "name": "Hathiratha",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:17.008Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:17.112Z"
+    },
+    {
+      "_id": "usr_3e459b89-6d1",
+      "username": "nithran",
+      "password": "$2b$10$WuFq7XghOOkDr9hyZvVNzeBsQAWn8O5WbgXRYdW.qgWdvgif0W5Gm",
+      "role": "student",
+      "name": "Nithran",
+      "sport": "Roller Skating",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:16.913Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "skating-juniors",
+      "enrollments": [
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-juniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:16.999Z"
+    },
+    {
+      "_id": "usr_992d9af2-10d",
+      "username": "mithula",
+      "password": "$2b$10$Z9bwQ5Ocxo2zk9oF2.4X/uGHFYxlk6km0N4EblgjacIbkskuWDl52",
+      "role": "student",
+      "name": "Mithula",
+      "sport": "Silambam",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:16.821Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "silambam",
+      "enrollments": [
+        {
+          "sport": "Silambam",
+          "trainingGroup": "silambam"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:16.905Z"
+    },
+    {
+      "_id": "usr_a9cf3f60-9d0",
+      "username": "ainul-marjiya",
+      "password": "$2b$10$o0NZ2OCvSr3qiR9Yhc76uO0OvD9s/wKJOcIXS43E0DkmE6l74fWLm",
+      "role": "student",
+      "name": "Ainul Marjiya",
+      "sport": "Silambam",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:16.726Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "silambam",
+      "enrollments": [
+        {
+          "sport": "Silambam",
+          "trainingGroup": "silambam"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:16.815Z"
+    },
+    {
+      "_id": "usr_7509d1db-ed4",
+      "username": "vihana-sri",
+      "password": "$2b$10$mfCgItK4bZkHdIJImM2pDul5zE0rSnkVbRJv.U1Njzlj5pHUje7ka",
+      "role": "student",
+      "name": "Vihana Sri",
+      "sport": "Silambam",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:16.594Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "silambam",
+      "enrollments": [
+        {
+          "sport": "Silambam",
+          "trainingGroup": "silambam"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:16.712Z"
+    },
+    {
+      "_id": "usr_6b9a4745-6bd",
+      "username": "santhosh-ayyanar",
+      "password": "$2b$10$wGfC0KHSqH4XyJYKQOg5B.N9BzawlHpIieRttJUndXcXNxPf8LmpC",
+      "role": "student",
+      "name": "Santhosh Ayyanar",
+      "sport": "Silambam",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:16.439Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "silambam",
+      "enrollments": [
+        {
+          "sport": "Silambam",
+          "trainingGroup": "silambam"
+        },
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:16.549Z"
+    },
+    {
+      "_id": "usr_138af9c7-12b",
+      "username": "mahathi-pandisri",
+      "password": "$2b$10$cOS075Mj3pxClW89WbPZwu3hTqFegUBb5NWChS4Sc3z5Pujfj5tl2",
+      "role": "student",
+      "name": "Mahathi Pandisri",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:16.340Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "archery",
+      "enrollments": [
+        {
+          "sport": "Archery",
+          "trainingGroup": "archery"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:16.425Z"
+    },
+    {
+      "_id": "usr_e4e2efa3-acb",
+      "username": "adhiya-mayil",
+      "password": "$2b$10$.7cYOWoAt7MPryUV36dQruPeglb/XeNgLS/k9To.dWh3YDGzLceq6",
+      "role": "student",
+      "name": "Adhiya Mayil",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:16.246Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "archery",
+      "enrollments": [
+        {
+          "sport": "Archery",
+          "trainingGroup": "archery"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:16.328Z"
+    },
+    {
+      "_id": "usr_ffe68399-710",
+      "username": "dhuruvan",
+      "password": "$2b$10$LuGWLuCFsSTjRDGrIriHo.Kjyi3mMjj8hAWisUAhMVYQvtriSXbty",
+      "role": "student",
+      "name": "Dhuruvan",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:16.147Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "archery",
+      "enrollments": [
+        {
+          "sport": "Archery",
+          "trainingGroup": "archery"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:16.240Z"
+    },
+    {
+      "_id": "usr_7aa83c03-f02",
+      "username": "pragatheash",
+      "password": "$2b$10$GQDoa7RU8qWfIjLsWDGeve06yOvEAH14RWQva3jZwEUM6yk3iLJmu",
+      "role": "student",
+      "name": "Pragatheash",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:16.049Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "archery",
+      "enrollments": [
+        {
+          "sport": "Archery",
+          "trainingGroup": "archery"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:16.131Z"
+    },
+    {
+      "_id": "usr_66e5773b-1d3",
+      "username": "promoj-sastha",
+      "password": "$2b$10$Khb0..rBKqvaSFrVeqauuu1RGzcq0WhPDEo59wTJvrtWnV75vSm0K",
+      "role": "student",
+      "name": "Promoj Sastha",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:15.939Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "archery",
+      "enrollments": [
+        {
+          "sport": "Archery",
+          "trainingGroup": "archery"
+        },
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:16.042Z"
+    },
+    {
+      "_id": "usr_2c0b8620-379",
+      "username": "dev",
+      "password": "$2b$10$PCXXtCCukCghYJeKHo0pk.q5AU/PB2UU0BQZt1PQK5xIt4xfPNWHy",
+      "role": "student",
+      "name": "Dev",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-17T04:47:15.811Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "trainingGroup": "archery",
+      "enrollments": [
+        {
+          "sport": "Archery",
+          "trainingGroup": "archery"
+        }
+      ],
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-17T04:47:15.922Z"
+    },
+    {
+      "_id": "usr_92ec6556-194",
+      "username": "athiban",
+      "password": "$2b$10$Df1u.i1HZ65B60dCHL7bCOZQ3cf5J8QZGPoasOWeybFbI6tRSf9Dq",
+      "role": "student",
+      "name": "Athiban",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:57.488Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 2",
+      "trainingGroup": "archery",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:57.570Z",
+      "enrollments": [
+        {
+          "sport": "Archery",
+          "trainingGroup": "archery"
+        },
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ]
+    },
+    {
+      "_id": "usr_2a0685b4-ecd",
+      "username": "mahathi",
+      "password": "$2b$10$F9wV2GoaIAeBUgYjeaIlO.Gg/sw6ZZIQ0cq8VaL2lZuOjUxzlCb1W",
+      "role": "student",
+      "name": "Mahathi",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:57.388Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 1",
+      "trainingGroup": "archery",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:57.484Z"
+    },
+    {
+      "_id": "usr_a069ab59-770",
+      "username": "rithika",
+      "password": "$2b$10$.XQ7FQQqg8E./48aU581hO50rTyWuYHnpNIglDkhr7OjI67Na5VZ.",
+      "role": "student",
+      "name": "Rithika",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:57.255Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 2",
+      "trainingGroup": "archery",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:57.378Z"
+    },
+    {
+      "_id": "usr_f4826578-df4",
+      "username": "dhanvanth",
+      "password": "$2b$10$R6CmmHCvTC60mKZiwYOi3e5cDtMRdlHlVjQYE7UfOPesee5jCo/sW",
+      "role": "student",
+      "name": "Dhanvanth",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:57.141Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 1",
+      "trainingGroup": "archery",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:57.250Z"
+    },
+    {
+      "_id": "usr_7a086e70-a64",
+      "username": "sai-harish",
+      "password": "$2b$10$/ldQbCbQDaaGYH17TZejGuH6l112KM726LXUq05tSbeaGoD1lXt1u",
+      "role": "student",
+      "name": "Sai Harish",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:57.019Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 2",
+      "trainingGroup": "archery",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:57.130Z"
+    },
+    {
+      "_id": "usr_33a1c6ba-a2a",
+      "username": "theertha",
+      "password": "$2b$10$QCskEWS35ijDkwZDmBJjS.Y8cR0p9U7rwNY/qam.oepPHqiCcDjtS",
+      "role": "student",
+      "name": "Theertha",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:56.927Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 1",
+      "trainingGroup": "archery",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:57.016Z"
+    },
+    {
+      "_id": "usr_32945274-e0c",
+      "username": "vishnu",
+      "password": "$2b$10$vBRm.MuBdjGG53BJU2xJ9ewM7E.SehgZV3UMsxQLOEZpkAlUQkRpu",
+      "role": "student",
+      "name": "Vishnu",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:56.821Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 2",
+      "trainingGroup": "archery",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:56.920Z"
+    },
+    {
+      "_id": "usr_4a7850a7-ca6",
+      "username": "athiyamayil",
+      "password": "$2b$10$9eZYssaEJ8Rstk/Oz3sQ3OC8vYkDWdYLmRFB86GbsyDW83ZpBbi96",
+      "role": "student",
+      "name": "AthiyaMayil",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:56.708Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 1",
+      "trainingGroup": "archery",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:56.817Z"
+    },
+    {
+      "_id": "usr_a2e57095-56e",
+      "username": "santhosh-ayyanaar",
+      "password": "$2b$10$Ui61pxdsqDSTNuagbQaQCe5d/IlL0yfYILL6vBjR2rmGmqZhKXmki",
+      "role": "student",
+      "name": "Santhosh Ayyanaar",
+      "sport": "Silambam",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:56.613Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 1",
+      "trainingGroup": "silambam",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:56.704Z"
+    },
+    {
+      "_id": "usr_dd5a8f79-cb5",
+      "username": "lakshaya",
+      "password": "$2b$10$RYUKAn.PYWNwjy6ymP.OV.je5P5FI23Pq8JbDGyTfNM7ARIPmT1L2",
+      "role": "student",
+      "name": "Lakshaya",
+      "sport": "Silambam",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:56.518Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 2",
+      "trainingGroup": "silambam",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:56.610Z",
+      "enrollments": [
+        {
+          "sport": "Silambam",
+          "trainingGroup": "silambam"
+        },
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ]
+    },
+    {
+      "_id": "usr_0412f50a-8ab",
+      "username": "navyanth",
+      "password": "$2b$10$IbusW987oIA/.KknDWoy8uXjW9/6uKFjzXTGk/Xy556CIiU6pFUcy",
+      "role": "student",
+      "name": "Navyanth",
+      "sport": "Silambam",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:56.414Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 1",
+      "trainingGroup": "silambam",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:56.514Z",
+      "enrollments": [
+        {
+          "sport": "Silambam",
+          "trainingGroup": "silambam"
+        },
+        {
+          "sport": "Roller Skating",
+          "trainingGroup": "skating-seniors"
+        }
+      ]
+    },
+    {
+      "_id": "usr_8edd8091-537",
+      "username": "venba",
+      "password": "$2b$10$oaR47s8MG/uSDHkhs0BU6u0GOMdhXhHTiNpUF7eL7oGTvLlp7tzS6",
+      "role": "student",
+      "name": "Venba",
+      "sport": "Silambam",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:56.303Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 2",
+      "trainingGroup": "silambam",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:56.409Z"
+    },
+    {
+      "_id": "usr_8cf0288e-f33",
+      "username": "mithula-j",
+      "password": "$2b$10$/7Nb0vJlsnzXELaNydyglO4TTqp8KlzNomvplD5p00crvvAvsCeH2",
+      "role": "student",
+      "name": "Mithula .J",
+      "sport": "Silambam",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16T06:16:56.204Z",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 1",
+      "trainingGroup": "silambam",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T06:16:56.299Z"
+    },
+    {
+      "_id": "usr_5f553c4d-01a",
+      "username": "qa-grp-001",
+      "password": "$2b$10$siZ88aK89gcxcrHqGQnacOlye.6utLcElr1ICSHIluk6O47ybUPxO",
+      "role": "student",
+      "name": "QA Group Student",
+      "sport": "Archery",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "Beginner",
+      "enrollmentDate": "2026-12-16",
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Archived",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "Batch 2",
+      "trainingGroup": "silambam",
+      "monthlyFee": 1500,
+      "fees": {
+        "total": 18000,
+        "paid": 10000,
+        "due": 8000,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 4000,
+        "paid": 2000,
+        "due": 2000,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 0,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T05:58:03.618Z"
+    },
+    {
+      "_id": "usr_aef077fb-ef1",
+      "username": "qa-coach-001",
+      "password": "$2b$10$.3ylnHCYP3kbiGcM8vHCluux/SQeRDEDieiW9aFe2KSzyj1iM/aEu",
+      "role": "coach",
+      "name": "QA Coach One",
+      "sport": "Football",
+      "phone": "",
+      "contactNumbers": "",
+      "contactNumber": "",
+      "parentName": "",
+      "address": "",
+      "dateOfBirth": null,
+      "gender": "",
+      "sportLevel": "",
+      "enrollmentDate": null,
+      "bio": "",
+      "profilePhoto": "",
+      "email": "",
+      "status": "Active",
+      "kitType": "No Kit",
+      "assignedCoach": "",
+      "batch": "",
+      "monthlyFee": 0,
+      "fees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "kitFees": {
+        "total": 0,
+        "paid": 0,
+        "due": 0,
+        "paymentMethod": ""
+      },
+      "coachSalary": {
+        "amount": 15000,
+        "status": "Paid"
+      },
+      "createdAt": "2026-12-16T05:24:12.938Z"
+    },
+    {
       "_id": "usr_6f9e5df8-23e",
       "username": "sakura",
       "password": "$2b$10$MeaL4A9OnzmmKvNrssdj/uUsgqjxVWW0K7QQqfemebTftCH.KulXa",
@@ -26,7 +2619,7 @@
         "total": 18000,
         "paid": 18000,
         "due": 0,
-        "paymentMethod": ""
+        "paymentMethod": "Cash"
       },
       "kitFees": {
         "total": 4000,
@@ -38,7 +2631,9 @@
         "amount": 0,
         "status": "Pending"
       },
-      "createdAt": "2026-12-14T08:56:11.932Z"
+      "createdAt": "2026-12-14T08:56:11.932Z",
+      "batch": "Batch 1",
+      "monthlyFee": 1500
     },
     {
       "_id": "usr_c81b2b60-c2e",
@@ -64,9 +2659,9 @@
       "assignedCoach": "",
       "fees": {
         "total": 18000,
-        "paid": 10000,
-        "due": 8000,
-        "paymentMethod": ""
+        "paid": 11500,
+        "due": 6500,
+        "paymentMethod": "Cash"
       },
       "kitFees": {
         "total": 4000,
@@ -78,7 +2673,9 @@
         "amount": 0,
         "status": "Pending"
       },
-      "createdAt": "2026-11-04T12:08:57.748Z"
+      "createdAt": "2026-11-04T12:08:57.748Z",
+      "batch": "Batch 2",
+      "monthlyFee": 1500
     },
     {
       "_id": "usr_6d6b425f-81c",
@@ -99,7 +2696,7 @@
       "bio": "",
       "profilePhoto": "",
       "email": "",
-      "status": "Active",
+      "status": "Archived",
       "kitType": "No Kit",
       "assignedCoach": "",
       "fees": {
@@ -118,7 +2715,8 @@
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-11-04T11:59:34.667Z"
+      "createdAt": "2026-11-04T11:59:34.667Z",
+      "batch": "Batch 1"
     },
     {
       "_id": "usr_d156b642-d54",
@@ -144,9 +2742,9 @@
       "assignedCoach": "",
       "fees": {
         "total": 18000,
-        "paid": 10000,
-        "due": 8000,
-        "paymentMethod": ""
+        "paid": 11500,
+        "due": 6500,
+        "paymentMethod": "Cash"
       },
       "kitFees": {
         "total": 4000,
@@ -158,7 +2756,9 @@
         "amount": 0,
         "status": "Pending"
       },
-      "createdAt": "2026-11-04T11:59:21.281Z"
+      "createdAt": "2026-11-04T11:59:21.281Z",
+      "batch": "Batch 2",
+      "monthlyFee": 1500
     },
     {
       "_id": "usr_b92ab16a-6a3",
@@ -179,7 +2779,7 @@
       "bio": "",
       "profilePhoto": "",
       "email": "",
-      "status": "Active",
+      "status": "Archived",
       "kitType": "No Kit",
       "assignedCoach": "",
       "fees": {
@@ -198,7 +2798,8 @@
         "amount": 0,
         "status": "Pending"
       },
-      "createdAt": "2026-11-04T11:44:44.462Z"
+      "createdAt": "2026-11-04T11:44:44.462Z",
+      "batch": "Batch 1"
     },
     {
       "_id": "usr_55bcb587-56c",
@@ -238,7 +2839,8 @@
         "amount": 0,
         "status": "Pending"
       },
-      "createdAt": "2026-11-04T11:34:10.529Z"
+      "createdAt": "2026-11-04T11:34:10.529Z",
+      "batch": "Batch 2"
     },
     {
       "_id": "usr_c73dbb2a-e0b",
@@ -257,7 +2859,7 @@
       "bio": "bio text",
       "profilePhoto": "",
       "email": "a@b.com",
-      "status": "Active",
+      "status": "Archived",
       "kitType": "No Kit",
       "assignedCoach": "",
       "fees": {
@@ -276,7 +2878,8 @@
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-10-29T09:46:50.586Z"
+      "createdAt": "2026-10-29T09:46:50.586Z",
+      "batch": "Batch 1"
     },
     {
       "_id": "usr_3fafc53d-ca7",
@@ -314,7 +2917,8 @@
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-10-29T09:41:17.595Z"
+      "createdAt": "2026-10-29T09:41:17.595Z",
+      "batch": "Batch 2"
     },
     {
       "_id": "usr_4ee2cead-4c7",
@@ -333,7 +2937,7 @@
       "bio": "bio text",
       "profilePhoto": "",
       "email": "a@b.com",
-      "status": "Active",
+      "status": "Archived",
       "kitType": "No Kit",
       "assignedCoach": "",
       "fees": {
@@ -352,7 +2956,8 @@
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-10-29T09:32:25.421Z"
+      "createdAt": "2026-10-29T09:32:25.421Z",
+      "batch": "Batch 1"
     },
     {
       "_id": "usr_15b89b3b-fa8",
@@ -376,9 +2981,9 @@
       "assignedCoach": "",
       "fees": {
         "total": 18000,
-        "paid": 10000,
-        "due": 8000,
-        "paymentMethod": ""
+        "paid": 11500,
+        "due": 6500,
+        "paymentMethod": "Cash"
       },
       "kitFees": {
         "total": 4000,
@@ -390,7 +2995,9 @@
         "amount": 0,
         "status": "Pending"
       },
-      "createdAt": "2026-10-29T07:28:05.355Z"
+      "createdAt": "2026-10-29T07:28:05.355Z",
+      "batch": "Batch 2",
+      "monthlyFee": 1500
     },
     {
       "_id": "usr_018f3c3d-17a",
@@ -447,7 +3054,7 @@
       "bio": "",
       "profilePhoto": "",
       "email": "",
-      "status": "Active",
+      "status": "Archived",
       "kitType": "No Kit",
       "assignedCoach": "",
       "fees": {
@@ -466,7 +3073,8 @@
         "amount": 0,
         "status": "Pending"
       },
-      "createdAt": "2026-10-29T06:55:10.616Z"
+      "createdAt": "2026-10-29T06:55:10.616Z",
+      "batch": "Batch 1"
     },
     {
       "_id": "usr_044ad6a1-3db",
@@ -534,7 +3142,9 @@
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-10-28T12:06:45.157Z"
+      "createdAt": "2026-10-28T12:06:45.157Z",
+      "batch": "Batch 1",
+      "status": "Archived"
     },
     {
       "_id": "usr_451ad98b-834",
@@ -568,7 +3178,8 @@
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-10-28T12:05:01.397Z"
+      "createdAt": "2026-10-28T12:05:01.397Z",
+      "batch": "Batch 2"
     },
     {
       "_id": "usr_d1f753ff-26d",
@@ -596,7 +3207,8 @@
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-10-28T10:20:31.888Z"
+      "createdAt": "2026-10-28T10:20:31.888Z",
+      "batch": "Batch 2"
     },
     {
       "_id": "usr_7cc1c465-e7e",
@@ -622,7 +3234,8 @@
         "amount": 0,
         "status": "Pending"
       },
-      "createdAt": "2026-10-28T09:58:11.656Z"
+      "createdAt": "2026-10-28T09:58:11.656Z",
+      "batch": "Batch 2"
     },
     {
       "_id": "usr_coach_preset",
@@ -674,7 +3287,8 @@
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-10-28T09:12:02.859Z"
+      "createdAt": "2026-10-28T09:12:02.859Z",
+      "batch": "Batch 1"
     },
     {
       "_id": "usr_5d4b69ac-cd6",
@@ -746,7 +3360,9 @@
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-10-28T08:58:16.773Z"
+      "createdAt": "2026-10-28T08:58:16.773Z",
+      "batch": "Batch 1",
+      "status": "Archived"
     },
     {
       "_id": "usr_a61fcdae-517",
@@ -766,7 +3382,8 @@
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-10-28T08:58:16.674Z"
+      "createdAt": "2026-10-28T08:58:16.674Z",
+      "batch": "Batch 1"
     },
     {
       "_id": "usr_507c4a97-11e",
@@ -786,7 +3403,9 @@
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-10-28T08:58:16.567Z"
+      "createdAt": "2026-10-28T08:58:16.567Z",
+      "batch": "Batch 1",
+      "status": "Archived"
     },
     {
       "_id": "usr_f2aa17fc-fd6",
@@ -800,13 +3419,15 @@
         "total": 20000,
         "paid": 20000,
         "due": 0,
-        "paymentMethod": ""
+        "paymentMethod": "Cash"
       },
       "coachSalary": {
         "amount": 0,
         "status": "Paid"
       },
-      "createdAt": "2026-10-28T08:58:16.451Z"
+      "createdAt": "2026-10-28T08:58:16.451Z",
+      "batch": "Batch 1",
+      "monthlyFee": 1667
     },
     {
       "_id": "usr_30cae78a-a7a",
@@ -832,7 +3453,8 @@
         "paid": 2000,
         "due": 2000,
         "paymentMethod": "Online"
-      }
+      },
+      "batch": "Batch 1"
     },
     {
       "_id": "usr_ae77ad44-8c7",
@@ -1529,6 +4151,420 @@
       "status": "Present",
       "markedBy": "usr_fb3cee63-59f",
       "createdAt": "2026-12-14T08:54:21.076Z"
+    },
+    {
+      "_id": "att_ab2d43a4-772",
+      "targetUserId": "usr_15b89b3b-fa8",
+      "date": "2026-12-15",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 2",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:26:18.257Z"
+    },
+    {
+      "_id": "att_467bddf2-0f6",
+      "targetUserId": "usr_c81b2b60-c2e",
+      "date": "2026-12-15",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 2",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:26:18.260Z"
+    },
+    {
+      "_id": "att_f2e787da-9b0",
+      "targetUserId": "usr_d156b642-d54",
+      "date": "2026-12-15",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 2",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:26:18.264Z"
+    },
+    {
+      "_id": "att_cf543cab-0e4",
+      "targetUserId": "usr_55bcb587-56c",
+      "date": "2026-12-15",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 2",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:26:18.267Z"
+    },
+    {
+      "_id": "att_406514e9-a1b",
+      "targetUserId": "usr_3fafc53d-ca7",
+      "date": "2026-12-15",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 2",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:26:18.270Z"
+    },
+    {
+      "_id": "att_23684a82-557",
+      "targetUserId": "usr_f2aa17fc-fd6",
+      "date": "2026-12-15",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:48:53.452Z",
+      "updatedAt": "2026-12-15T10:49:46.781Z"
+    },
+    {
+      "_id": "att_c9d91599-f85",
+      "targetUserId": "usr_6f9e5df8-23e",
+      "date": "2026-12-15",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:48:53.455Z",
+      "updatedAt": "2026-12-15T10:49:46.784Z"
+    },
+    {
+      "_id": "att_d255f1ff-433",
+      "targetUserId": "usr_b92ab16a-6a3",
+      "date": "2026-12-15",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:48:53.459Z",
+      "updatedAt": "2026-12-15T10:49:46.787Z"
+    },
+    {
+      "_id": "att_a3c99160-e62",
+      "targetUserId": "usr_6d6b425f-81c",
+      "date": "2026-12-15",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:48:53.463Z",
+      "updatedAt": "2026-12-15T10:49:46.790Z"
+    },
+    {
+      "_id": "att_8e3c52b4-08b",
+      "targetUserId": "usr_4ee2cead-4c7",
+      "date": "2026-12-15",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:48:53.468Z",
+      "updatedAt": "2026-12-15T10:49:46.793Z"
+    },
+    {
+      "_id": "att_73995f32-456",
+      "targetUserId": "usr_c73dbb2a-e0b",
+      "date": "2026-12-15",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:48:53.472Z",
+      "updatedAt": "2026-12-15T10:49:46.795Z"
+    },
+    {
+      "_id": "att_0269e4ce-c7f",
+      "targetUserId": "usr_f2aa17fc-fd6",
+      "date": "2026-12-12",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:28.878Z"
+    },
+    {
+      "_id": "att_1e3fdb96-c52",
+      "targetUserId": "usr_6f9e5df8-23e",
+      "date": "2026-12-12",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:28.881Z"
+    },
+    {
+      "_id": "att_511e7761-f35",
+      "targetUserId": "usr_b92ab16a-6a3",
+      "date": "2026-12-12",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:28.884Z"
+    },
+    {
+      "_id": "att_b107ba04-cb4",
+      "targetUserId": "usr_6d6b425f-81c",
+      "date": "2026-12-12",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:28.887Z"
+    },
+    {
+      "_id": "att_55f45b79-3f6",
+      "targetUserId": "usr_4ee2cead-4c7",
+      "date": "2026-12-12",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:28.890Z"
+    },
+    {
+      "_id": "att_cefae77b-a72",
+      "targetUserId": "usr_c73dbb2a-e0b",
+      "date": "2026-12-12",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:28.893Z"
+    },
+    {
+      "_id": "att_f683a854-560",
+      "targetUserId": "usr_f2aa17fc-fd6",
+      "date": "2026-12-13",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:35.705Z"
+    },
+    {
+      "_id": "att_7ea2723c-6d6",
+      "targetUserId": "usr_6f9e5df8-23e",
+      "date": "2026-12-13",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:35.708Z"
+    },
+    {
+      "_id": "att_6c5f7f37-026",
+      "targetUserId": "usr_b92ab16a-6a3",
+      "date": "2026-12-13",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:35.711Z"
+    },
+    {
+      "_id": "att_10c94f5c-ffa",
+      "targetUserId": "usr_6d6b425f-81c",
+      "date": "2026-12-13",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:35.714Z"
+    },
+    {
+      "_id": "att_f05a4502-5e9",
+      "targetUserId": "usr_4ee2cead-4c7",
+      "date": "2026-12-13",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:35.717Z"
+    },
+    {
+      "_id": "att_66d833bf-bc4",
+      "targetUserId": "usr_c73dbb2a-e0b",
+      "date": "2026-12-13",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:49:35.719Z"
+    },
+    {
+      "_id": "att_9d660b02-e08",
+      "targetUserId": "usr_9ddfd192-563",
+      "date": "2026-12-15",
+      "targetRole": "coach",
+      "sport": "All Sports",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T11:20:13.205Z"
+    },
+    {
+      "_id": "att_2987db93-1a3",
+      "targetUserId": "usr_672273a0-973",
+      "date": "2026-12-15",
+      "targetRole": "coach",
+      "sport": "Archery",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T11:20:13.280Z"
+    },
+    {
+      "_id": "att_588f6ff0-f37",
+      "targetUserId": "usr_ba311913-ebe",
+      "date": "2026-12-15",
+      "targetRole": "coach",
+      "sport": "Football",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T11:20:13.465Z"
+    },
+    {
+      "_id": "att_60b8c3e1-8df",
+      "targetUserId": "usr_275ffe2f-def",
+      "date": "2026-12-15",
+      "targetRole": "coach",
+      "sport": "Physical Fitness",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T11:20:13.558Z"
+    },
+    {
+      "_id": "att_a6bcb2a4-34c",
+      "targetUserId": "usr_371f2b9e-b03",
+      "date": "2026-12-15",
+      "targetRole": "coach",
+      "sport": "Physical Fitness",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T11:20:13.638Z"
+    },
+    {
+      "_id": "att_2ee917d8-201",
+      "targetUserId": "usr_9ddfd192-563",
+      "date": "2026-12-16",
+      "targetRole": "coach",
+      "sport": "All Sports",
+      "batch": "",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-16T04:39:08.586Z"
+    },
+    {
+      "_id": "att_c36e95c6-53d",
+      "targetUserId": "usr_672273a0-973",
+      "date": "2026-12-16",
+      "targetRole": "coach",
+      "sport": "Archery",
+      "batch": "",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-16T04:39:08.590Z"
+    },
+    {
+      "_id": "att_b267c45c-933",
+      "targetUserId": "usr_ba311913-ebe",
+      "date": "2026-12-16",
+      "targetRole": "coach",
+      "sport": "Football",
+      "batch": "",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-16T04:39:08.593Z"
+    },
+    {
+      "_id": "att_b06fdccb-39f",
+      "targetUserId": "usr_275ffe2f-def",
+      "date": "2026-12-16",
+      "targetRole": "coach",
+      "sport": "Physical Fitness",
+      "batch": "",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-16T04:39:08.596Z"
+    },
+    {
+      "_id": "att_05508642-726",
+      "targetUserId": "usr_371f2b9e-b03",
+      "date": "2026-12-16",
+      "targetRole": "coach",
+      "sport": "Physical Fitness",
+      "batch": "",
+      "status": "Present",
+      "markedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-16T04:39:08.598Z"
+    },
+    {
+      "_id": "att_456cdea2-6fa",
+      "targetUserId": "usr_f2aa17fc-fd6",
+      "date": "2026-12-01",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Absent",
+      "markedBy": "usr_fb3cee63-59f",
+      "createdAt": "2026-12-16T05:23:46.244Z",
+      "updatedAt": "2026-12-16T05:23:48.189Z"
+    },
+    {
+      "_id": "att_449438a4-da0",
+      "targetUserId": "usr_6f9e5df8-23e",
+      "date": "2026-12-01",
+      "targetRole": "student",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "status": "Absent",
+      "markedBy": "usr_fb3cee63-59f",
+      "createdAt": "2026-12-16T05:23:46.249Z",
+      "updatedAt": "2026-12-16T05:23:48.193Z"
+    },
+    {
+      "_id": "att_c8429f2d-d93",
+      "targetUserId": "usr_7cc1c465-e7e",
+      "date": "2026-12-18",
+      "trainingGroup": "archery",
+      "targetRole": "student",
+      "sport": "Archery",
+      "batch": "Batch 2",
+      "status": "Absent",
+      "markedBy": "usr_fb3cee63-59f",
+      "createdAt": "2026-12-16T05:50:26.143Z",
+      "updatedAt": "2026-12-16T05:50:26.169Z"
+    },
+    {
+      "_id": "att_626e18d9-83f",
+      "targetUserId": "usr_7cc1c465-e7e",
+      "date": "2026-12-11",
+      "trainingGroup": "archery",
+      "targetRole": "student",
+      "sport": "Archery",
+      "batch": "Batch 2",
+      "status": "Absent",
+      "markedBy": "usr_fb3cee63-59f",
+      "createdAt": "2026-12-16T05:58:18.657Z",
+      "updatedAt": "2026-12-16T05:58:20.711Z"
     }
   ],
   "academyInfo": {
@@ -2701,6 +5737,133 @@
       "contactNumber": "6369188137",
       "enrollmentDate": "13.06.25",
       "archivedAt": "2026-10-28T10:20:15.231Z"
+    }
+  ],
+  "payments": [
+    {
+      "_id": "pay_b24d235f-afc",
+      "studentId": "usr_15b89b3b-fa8",
+      "sport": "Football",
+      "batch": "Batch 2",
+      "year": 2026,
+      "month": 12,
+      "amount": 1500,
+      "method": "Cash",
+      "reference": "",
+      "note": "",
+      "paymentDate": "2026-12-15",
+      "recordedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:27:48.808Z"
+    },
+    {
+      "_id": "pay_e9cedd20-554",
+      "studentId": "usr_c81b2b60-c2e",
+      "sport": "Football",
+      "batch": "Batch 2",
+      "year": 2026,
+      "month": 12,
+      "amount": 1500,
+      "method": "Cash",
+      "reference": "",
+      "note": "",
+      "paymentDate": "2026-12-15",
+      "recordedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:27:58.312Z"
+    },
+    {
+      "_id": "pay_fd7b8444-cf5",
+      "studentId": "usr_d156b642-d54",
+      "sport": "Football",
+      "batch": "Batch 2",
+      "year": 2026,
+      "month": 12,
+      "amount": 1500,
+      "method": "Cash",
+      "reference": "",
+      "note": "+kit",
+      "paymentDate": "2026-12-15",
+      "recordedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:37:32.608Z"
+    },
+    {
+      "_id": "pay_1f9e8cd0-c41",
+      "studentId": "usr_f2aa17fc-fd6",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "year": 2026,
+      "month": 12,
+      "amount": 1667,
+      "method": "Cash",
+      "reference": "",
+      "note": "+kit",
+      "paymentDate": "2026-12-15",
+      "recordedBy": "usr_9ddfd192-563",
+      "createdAt": "2026-12-15T10:48:26.096Z"
+    },
+    {
+      "_id": "pay_577df984-57e",
+      "studentId": "usr_6f9e5df8-23e",
+      "sport": "Football",
+      "batch": "Batch 1",
+      "year": 2026,
+      "month": 12,
+      "amount": 100,
+      "method": "Cash",
+      "reference": "",
+      "note": "",
+      "paymentDate": "2026-12-16",
+      "recordedBy": "usr_fb3cee63-59f",
+      "createdAt": "2026-12-16T05:24:00.690Z"
+    }
+  ],
+  "trainingSchedules": [
+    {
+      "_id": "sch_f46e4112-215",
+      "group": "archery",
+      "days": [
+        5,
+        6
+      ],
+      "startTime": "17:30",
+      "endTime": "19:00",
+      "allowMakeup": false,
+      "updatedAt": "2026-12-16T05:58:40.026Z"
+    },
+    {
+      "_id": "sch_e1b16965-725",
+      "group": "skating-juniors",
+      "days": [
+        1,
+        2
+      ],
+      "startTime": "17:30",
+      "endTime": "19:00",
+      "allowMakeup": false,
+      "updatedAt": "2026-12-16T05:58:40.026Z"
+    },
+    {
+      "_id": "sch_947fd307-7ca",
+      "group": "silambam",
+      "days": [
+        5,
+        6
+      ],
+      "startTime": "17:30",
+      "endTime": "19:00",
+      "allowMakeup": false,
+      "updatedAt": "2026-12-16T05:58:40.026Z"
+    },
+    {
+      "_id": "sch_bd1ec22f-d41",
+      "group": "skating-seniors",
+      "days": [
+        3,
+        4
+      ],
+      "startTime": "17:30",
+      "endTime": "19:30",
+      "allowMakeup": false,
+      "updatedAt": "2026-12-16T05:58:40.026Z"
     }
   ]
 }

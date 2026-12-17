@@ -10,8 +10,20 @@ import fs from 'fs';
 import { connectDB, getLocalStore, persistLocalStore } from './models/dbAdapter.js';
 import User from './models/User.js';
 import Attendance from './models/Attendance.js';
+import Payment from './models/Payment.js';
 import AcademyInfo from './models/AcademyInfo.js';
 import ArchiveStudent from './models/ArchiveStudent.js';
+import Schedule from './models/Schedule.js';
+import {
+  TRAINING_GROUPS,
+  deriveTrainingGroup,
+  normalizeTrainingGroup,
+  isValidTrainingGroup,
+  accessibleGroups,
+  describeSchedule,
+  scheduleDaysLabel,
+  WEEKDAY_NAMES
+} from './models/trainingGroups.js';
 
 dotenv.config();
 
@@ -66,6 +78,184 @@ export const authorize = (allowedRoles) => {
     next();
   };
 };
+
+// -------------------------------------------------------------
+// Batch / Sport / Monthly-Fee helpers (Batch 1: Mon & Wed, Batch 2: Tue & Thu)
+// -------------------------------------------------------------
+const BATCHES = [
+  { name: 'Batch 1', days: 'Monday & Wednesday' },
+  { name: 'Batch 2', days: 'Tuesday & Thursday' }
+];
+
+function normalizeBatch(value) {
+  if (value === undefined || value === null) return '';
+  const v = String(value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+  if (v === 'batch1' || v === '1') return 'Batch 1';
+  if (v === 'batch2' || v === '2') return 'Batch 2';
+  return '';
+}
+
+const SPORT_ALIASES = {
+  'Yoga': ['Yoga', 'Yoga & Flexibility'],
+  'Yoga & Flexibility': ['Yoga', 'Yoga & Flexibility'],
+  'Physical Fitness': ['Physical Fitness', 'Physical Fitness & Cross Training'],
+  'Physical Fitness & Cross Training': ['Physical Fitness', 'Physical Fitness & Cross Training']
+};
+
+function sportVariants(sport) {
+  return SPORT_ALIASES[sport] || [sport];
+}
+
+function canonicalSport(sport) {
+  if (sport === 'Yoga & Flexibility') return 'Yoga';
+  if (sport === 'Physical Fitness & Cross Training') return 'Physical Fitness';
+  return sport || '';
+}
+
+function effectiveMonthlyFee(student) {
+  const monthly = Number(student?.monthlyFee || 0);
+  if (monthly > 0) return monthly;
+  const total = Number(student?.fees?.total || 0);
+  return total > 0 ? Math.round(total / 12) : 0;
+}
+
+function coachCanAccessSport(reqUser, sport) {
+  if (!reqUser || reqUser.role !== 'coach') return true;
+  if (!reqUser.sport || reqUser.sport === 'All') return true;
+  return canonicalSport(sport) === canonicalSport(reqUser.sport) || sportVariants(reqUser.sport).includes(sport);
+}
+
+function monthPaymentStatus(monthFee, amountPaid) {
+  if (monthFee > 0 && amountPaid >= monthFee) return 'Paid';
+  if (amountPaid > 0) return 'Partially Paid';
+  return 'Pending';
+}
+
+function studentMatchesSearch(student, search) {
+  if (!search) return true;
+  const q = String(search).trim().toLowerCase();
+  if (!q) return true;
+  return [student.name, student.username, String(student._id || student.id || '')]
+    .some((v) => String(v || '').toLowerCase().includes(q));
+}
+
+const ENROLLMENT_SPORTS = ['Roller Skating', 'Archery', 'Badminton', 'Football', 'Yoga', 'Physical Fitness', 'Silambam', 'All'];
+
+function studentEnrollments(student) {
+  if (!Array.isArray(student?.enrollments) || student.enrollments.length === 0) {
+    return student?.role === 'student'
+      ? [{ sport: student.sport || 'Physical Fitness', trainingGroup: deriveTrainingGroup(student) }]
+      : [];
+  }
+
+  return student.enrollments.map((enrollment) => {
+    const sport = enrollment.sport || student.sport || 'Physical Fitness';
+    const trainingGroup = normalizeTrainingGroup(enrollment.trainingGroup)
+      || (sport === student.sport
+        ? deriveTrainingGroup(student)
+        : deriveTrainingGroup({ sport, sportLevel: student.sportLevel }));
+    return { sport, trainingGroup };
+  });
+}
+
+function findStudentEnrollment(student, sport, group, coachUser) {
+  const coachGroups = coachUser ? accessibleGroups(coachUser) : [];
+  return studentEnrollments(student).find((enrollment) => {
+    if (sport && sport !== 'All' && canonicalSport(enrollment.sport) !== canonicalSport(sport)) return false;
+    if (group && enrollment.trainingGroup !== group) return false;
+    if (coachUser && !coachCanAccessSport(coachUser, enrollment.sport)) return false;
+    if (coachGroups.length && !coachGroups.includes(enrollment.trainingGroup)) return false;
+    return true;
+  }) || null;
+}
+
+function normalizeStudentEnrollments(sport, trainingGroup, enrollments) {
+  const requested = Array.isArray(enrollments)
+    ? enrollments
+    : [{ sport, trainingGroup }];
+  const normalized = [];
+  const seen = new Set();
+
+  for (const enrollment of requested) {
+    const enrollmentSport = String(enrollment?.sport || '').trim();
+    if (!ENROLLMENT_SPORTS.includes(enrollmentSport)) {
+      return { error: `Invalid enrollment sport: ${enrollmentSport || 'missing sport'}.` };
+    }
+    if (enrollment.trainingGroup && !isValidTrainingGroup(enrollment.trainingGroup)) {
+      return { error: 'Unknown training group. Use one of: archery, skating-juniors, silambam, skating-seniors.' };
+    }
+
+    let group = normalizeTrainingGroup(enrollment.trainingGroup);
+    if (!group) group = deriveTrainingGroup({ sport: enrollmentSport });
+    const groupMeta = TRAINING_GROUPS.find((item) => item.group === group);
+    if (groupMeta && canonicalSport(groupMeta.sport) !== canonicalSport(enrollmentSport)) {
+      return { error: `${groupMeta.label} does not match ${enrollmentSport}.` };
+    }
+
+    const key = `${canonicalSport(enrollmentSport)}|${group}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    normalized.push({ sport: enrollmentSport, trainingGroup: group });
+  }
+
+  return normalized.length ? { enrollments: normalized } : { error: 'At least one sport enrollment is required.' };
+}
+
+function serializeStudent(student, enrollment) {
+  const plain = typeof student.toJSON === 'function' ? student.toJSON() : { ...student };
+  delete plain.comparePassword;
+  delete plain.save;
+  plain.batch = plain.batch || '';
+  plain.enrollments = studentEnrollments(plain);
+  if (enrollment) {
+    plain.sport = enrollment.sport;
+    plain.trainingGroup = enrollment.trainingGroup;
+  } else {
+    plain.trainingGroup = deriveTrainingGroup(plain);
+  }
+  plain.monthlyFee = effectiveMonthlyFee(plain);
+  return plain;
+}
+
+// Training-group helpers: a coach may only work with groups matching their
+// assigned sport; admins/head coaches may use every group.
+function coachCanAccessGroup(reqUser, group) {
+  return accessibleGroups(reqUser).includes(group);
+}
+
+function weekdayOfDate(dateStr) {
+  const d = new Date(`${dateStr}T12:00:00`);
+  return Number.isNaN(d.getTime()) ? null : d.getDay();
+}
+
+// Returns an error message when `date` is not a scheduled training day for
+// `group` (and makeup sessions are not enabled for that group), else null.
+async function trainingSessionError(group, date) {
+  const schedule = await Schedule.findByGroup(group);
+  if (!schedule) return `Unknown training group "${group}".`;
+  const weekday = weekdayOfDate(date);
+  if (weekday === null) return 'A valid date (YYYY-MM-DD) is required.';
+  if (schedule.days.includes(weekday)) return null;
+  if (schedule.allowMakeup) return null;
+  const meta = TRAINING_GROUPS.find((g) => g.group === group);
+  return `${meta ? meta.label : group} trains on ${scheduleDaysLabel(schedule.days)}. ${date} is a ${WEEKDAY_NAMES[weekday]}, which is not a scheduled training day. Choose a training day, or enable makeup sessions for this group in Training Schedules.`;
+}
+
+async function leastBusyBatch(sport) {
+  const students = await User.find({ role: 'student' });
+  const scoped = students.filter((s) => sportVariants(sport || '').includes(s.sport));
+  const batch1 = scoped.filter((s) => s.batch === 'Batch 1').length;
+  const batch2 = scoped.filter((s) => s.batch === 'Batch 2').length;
+  return batch1 <= batch2 ? 'Batch 1' : 'Batch 2';
+}
+
+function isCurrentStudent(student) {
+  return student?.status !== 'Archived';
+}
+
+function todayISODate() {
+  return new Date().toISOString().slice(0, 10);
+}
 
 // -------------------------------------------------------------
 // Auto-Seeding Routine
@@ -291,6 +481,48 @@ export async function seedInitialData() {
       }
     }
 
+    // 4b. Additive migration: students enrolled before batches existed have
+    // no batch/monthlyFee. Assign them per sport in enrolment order
+    // (alternating Batch 1 / Batch 2) and derive a monthly fee from the
+    // annual total. Records are only augmented — never deleted or rewritten.
+    // Admins/Head Coaches can reassign any student afterwards.
+    try {
+      const legacyStudents = await User.find({ role: 'student' });
+      const groups = {};
+      [...legacyStudents]
+        .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')) || String(a.username || '').localeCompare(String(b.username || '')))
+        .forEach((s) => {
+          const key = canonicalSport(s.sport || 'Physical Fitness');
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(s);
+        });
+
+      let migrated = 0;
+      for (const key of Object.keys(groups)) {
+        let position = 0;
+        for (const s of groups[key]) {
+          const update = {};
+          const hasExplicitEnrollments = Array.isArray(s.enrollments) && s.enrollments.length > 0;
+          if (!hasExplicitEnrollments && !normalizeBatch(s.batch)) {
+            update.batch = position % 2 === 0 ? 'Batch 1' : 'Batch 2';
+          }
+          position += 1;
+          if (!hasExplicitEnrollments && !Number(s.monthlyFee) && Number(s.fees?.total || 0) > 0) {
+            update.monthlyFee = Math.round(Number(s.fees.total) / 12);
+          }
+          if (Object.keys(update).length > 0) {
+            await User.findByIdAndUpdate(s._id || s.id, update);
+            migrated += 1;
+          }
+        }
+      }
+      if (migrated > 0) {
+        console.log(`[Seed] Assigned batch + monthly fee defaults to ${migrated} existing student record(s).`);
+      }
+    } catch (backfillErr) {
+      console.error('[Seed] Batch backfill skipped:', backfillErr);
+    }
+
     // 5. Ensure Academy Info exists with all 6 sports
     const academyInfo = await AcademyInfo.findOne();
     if (!academyInfo.sportsAvailable.includes('Silambam')) {
@@ -415,6 +647,8 @@ app.post('/api/login', async (req, res) => {
         role: user.role,
         name: user.name,
         sport: user.sport,
+        batch: user.batch || '',
+        monthlyFee: effectiveMonthlyFee(user),
         phone: user.phone,
         fees: user.fees || { total: 0, paid: 0, due: 0 },
         kitFees: user.kitFees || { total: 0, paid: 0, due: 0 },
@@ -474,7 +708,7 @@ app.post('/api/academy-logo', authenticate, authorize(['admin']), async (req, re
 // 3. POST /api/users: [Admin] Create new student/coach with fee and kit fee structures
 app.post('/api/users', authenticate, authorize(['admin']), async (req, res) => {
   try {
-    const { username, password, role, name, sport, phone, contactNumbers, contactNumber, email, parentName, address, dateOfBirth, gender, sportLevel, status, kitType, assignedCoach, enrollmentDate, bio, fees, kitFees, coachSalary } = req.body;
+    const { username, password, role, name, sport, phone, contactNumbers, contactNumber, email, parentName, address, dateOfBirth, gender, sportLevel, status, kitType, assignedCoach, enrollmentDate, bio, fees, kitFees, coachSalary, batch, monthlyFee, trainingGroup } = req.body;
 
     if (!username || !role || !name) {
       return res.status(400).json({
@@ -491,6 +725,13 @@ app.post('/api/users', authenticate, authorize(['admin']), async (req, res) => {
       });
     }
 
+    const enrollmentResult = role === 'student'
+      ? normalizeStudentEnrollments(sport || 'Physical Fitness', trainingGroup, req.body.enrollments)
+      : { enrollments: [] };
+    if (enrollmentResult.error) {
+      return res.status(400).json({ success: false, message: enrollmentResult.error });
+    }
+
     const existing = await User.findOne({ username: username.trim().toLowerCase() });
     if (existing) {
       return res.status(409).json({ success: false, message: 'Username is already taken. Please choose another.' });
@@ -504,12 +745,18 @@ app.post('/api/users', authenticate, authorize(['admin']), async (req, res) => {
     const kitPaid = Number(kitFees?.paid || 0);
     const kitDue = Math.max(0, kitTotal - kitPaid);
 
+    const assignedBatch = normalizeBatch(batch);
+
     const newUser = await User.create({
       username: username.trim().toLowerCase(),
       password: password || 'vendhan@123',
       role,
       name: name.trim(),
-      sport: sport || 'Physical Fitness',
+      sport: role === 'student' ? (sport || enrollmentResult.enrollments[0].sport) : (sport || 'Physical Fitness'),
+      batch: assignedBatch,
+      trainingGroup: role === 'student' ? enrollmentResult.enrollments[0].trainingGroup : normalizeTrainingGroup(trainingGroup),
+      enrollments: enrollmentResult.enrollments,
+      monthlyFee: Number(monthlyFee) > 0 ? Number(monthlyFee) : (totalFee > 0 ? Math.round(totalFee / 12) : 0),
       phone: phone || '',
        contactNumbers: contactNumbers || contactNumber || '',
        contactNumber: contactNumber || contactNumbers || '',
@@ -548,6 +795,13 @@ app.post('/api/users', authenticate, authorize(['admin']), async (req, res) => {
 app.get('/api/users', authenticate, authorize(['admin', 'head_coach', 'coach']), async (req, res) => {
   try {
     const { role, sport } = req.query;
+    const wantGroup = normalizeTrainingGroup(req.query.group);
+    if (req.query.group && !wantGroup) {
+      return res.status(400).json({ success: false, message: 'Unknown training group. Use one of: archery, skating-juniors, silambam, skating-seniors.' });
+    }
+    if (wantGroup && req.user.role === 'coach' && !coachCanAccessGroup(req.user, wantGroup)) {
+      return res.status(403).json({ success: false, message: 'Coaches can only view students in their assigned training group.' });
+    }
     const query = {};
 
     if (role) {
@@ -561,12 +815,40 @@ app.get('/api/users', authenticate, authorize(['admin', 'head_coach', 'coach']),
       }
     }
 
-    if (sport && sport !== 'All') {
-      query.sport = sport;
+    let users = await User.find(query);
+    // Student rosters exclude archived students unless explicitly requested
+    // (?status=Archived). The unfiltered /api/users call used for admin
+    // dashboard totals is intentionally left unchanged.
+    if (role === 'student' || (!role && req.user.role === 'coach')) {
+      const wantedStatus = req.query.status;
+      users = users.filter((u) => (wantedStatus ? String(u.status || 'Active') === wantedStatus : u.status !== 'Archived'));
     }
-
-    const users = await User.find(query);
-    const sanitized = users.map((u) => (u.toJSON ? u.toJSON() : u));
+    const selectedEnrollments = new Map();
+    users = users.filter((user) => {
+      if (user.role !== 'student') {
+        if (sport && sport !== 'All' && canonicalSport(user.sport || '') !== canonicalSport(sport)) return false;
+        return !wantGroup || deriveTrainingGroup(user) === wantGroup;
+      }
+      const enrollment = findStudentEnrollment(
+        user,
+        sport,
+        wantGroup,
+        req.user.role === 'coach' ? req.user : null
+      );
+      if (!enrollment) return false;
+      selectedEnrollments.set(String(user._id || user.id), enrollment);
+      return true;
+    });
+    const sanitized = users.map((u) => {
+      if (u.role === 'student') {
+        return serializeStudent(u, selectedEnrollments.get(String(u._id || u.id)));
+      }
+      const plain = u.toJSON ? u.toJSON() : { ...u };
+      delete plain.comparePassword;
+      delete plain.save;
+      plain.trainingGroup = deriveTrainingGroup(plain);
+      return plain;
+    });
 
     return res.json({ success: true, count: sanitized.length, data: sanitized });
   } catch (err) {
@@ -578,9 +860,13 @@ app.get('/api/users', authenticate, authorize(['admin', 'head_coach', 'coach']),
 // 4.1 POST /api/students: [Admin, Head Coach] Register a new regular active student
 app.post('/api/students', authenticate, authorize(['admin', 'head_coach']), async (req, res) => {
   try {
-    const { username, password, name, sport, phone, contactNumbers, contactNumber, email, parentName, address, dateOfBirth, gender, sportLevel, status, kitType, assignedCoach, fees, kitFees, enrollmentDate, bio } = req.body;
+    const { username, password, name, sport, phone, contactNumbers, contactNumber, email, parentName, address, dateOfBirth, gender, sportLevel, status, kitType, assignedCoach, fees, kitFees, enrollmentDate, bio, batch, monthlyFee, trainingGroup, enrollments } = req.body;
+    const enrollmentResult = normalizeStudentEnrollments(sport || 'Physical Fitness', trainingGroup, enrollments);
+    if (enrollmentResult.error) {
+      return res.status(400).json({ success: false, message: enrollmentResult.error });
+    }
 
-    if (!username || !name) {
+    if (!username || !name || !String(name).trim()) {
       return res.status(400).json({
         success: false,
         message: 'Student username (Login ID) and student full name are required.'
@@ -603,12 +889,18 @@ app.post('/api/students', authenticate, authorize(['admin', 'head_coach']), asyn
     const kitPaid = Number(kitFees?.paid !== undefined ? kitFees.paid : req.body.kitPaid || 0);
     const kitDue = Math.max(0, kitTotal - kitPaid);
 
+    const assignedBatch = normalizeBatch(batch);
+
     const newStudent = await User.create({
       username: username.trim().toLowerCase(),
       password: password || 'vendhan@123',
       role: 'student',
       name: name.trim(),
-      sport: sport || 'Physical Fitness',
+      sport: sport || enrollmentResult.enrollments[0].sport,
+      batch: assignedBatch,
+      trainingGroup: enrollmentResult.enrollments[0].trainingGroup,
+      enrollments: enrollmentResult.enrollments,
+      monthlyFee: Number(monthlyFee) > 0 ? Number(monthlyFee) : (totalFee > 0 ? Math.round(totalFee / 12) : 0),
       phone: phone || '',
        contactNumbers: contactNumbers || contactNumber || '',
        contactNumber: contactNumber || contactNumbers || '',
@@ -658,7 +950,14 @@ app.get('/api/students/:id/profile', authenticate, async (req, res) => {
       return res.status(403).json({ success: false, message: 'Access denied.' });
     }
 
-    let student = await User.findById(req.params.id);
+    let student;
+    // req.params.id may be a MongoDB ObjectId or a username; handle both safely
+    try {
+      student = await User.findById(req.params.id);
+    } catch (e) {
+      // Not a valid ObjectId — fall through to username lookup below
+      student = null;
+    }
     if (!student) student = await User.findOne({ username: req.params.id });
     if (!student || student.role !== 'student') {
       return res.status(404).json({ success: false, message: 'Student record not found.' });
@@ -668,7 +967,13 @@ app.get('/api/students/:id/profile', authenticate, async (req, res) => {
       return res.status(403).json({ success: false, message: 'Access denied to other student profiles.' });
     }
 
-    return res.json({ success: true, data: student.toJSON ? student.toJSON() : student });
+    if (req.user.role === 'coach' && !studentEnrollments(student).some((enrollment) =>
+      coachCanAccessSport(req.user, enrollment.sport) &&
+      (!accessibleGroups(req.user).length || accessibleGroups(req.user).includes(enrollment.trainingGroup)))) {
+      return res.status(403).json({ success: false, message: 'Access denied to students outside your assigned sport or training group.' });
+    }
+
+    return res.json({ success: true, data: serializeStudent(student) });
   } catch (err) {
     console.error('Error fetching student profile:', err);
     return res.status(500).json({ success: false, message: 'Error retrieving student profile.' });
@@ -678,7 +983,12 @@ app.get('/api/students/:id/profile', authenticate, async (req, res) => {
 // 4.2c PUT /api/students/:id: [Admin, Head Coach only] Update personal bio, contact details, join date, and fee structures
 app.put('/api/students/:id', authenticate, authorize(['admin', 'head_coach']), async (req, res) => {
   try {
-    let student = await User.findById(req.params.id);
+    let student;
+    try {
+      student = await User.findById(req.params.id);
+    } catch (e) {
+      student = null;
+    }
     if (!student) student = await User.findOne({ username: req.params.id });
     if (!student || student.role !== 'student') {
       return res.status(404).json({ success: false, message: 'Student record not found.' });
@@ -686,8 +996,11 @@ app.put('/api/students/:id', authenticate, authorize(['admin', 'head_coach']), a
 
     const {
       name, sport, phone, contactNumbers, contactNumber, email, parentName, address, dateOfBirth, gender,
-      sportLevel, enrollmentDate, bio, profilePhoto, status, kitType, assignedCoach, fees, kitFees
+      sportLevel, enrollmentDate, bio, profilePhoto, status, kitType, assignedCoach, fees, kitFees, batch, monthlyFee, trainingGroup, enrollments
     } = req.body;
+    if (trainingGroup !== undefined && trainingGroup !== '' && !isValidTrainingGroup(trainingGroup)) {
+      return res.status(400).json({ success: false, message: 'Unknown training group. Use one of: archery, skating-juniors, silambam, skating-seniors.' });
+    }
 
     const update = {};
     if (name !== undefined) update.name = name;
@@ -707,6 +1020,35 @@ app.put('/api/students/:id', authenticate, authorize(['admin', 'head_coach']), a
     if (status !== undefined) update.status = status;
     if (kitType !== undefined) update.kitType = kitType;
     if (assignedCoach !== undefined) update.assignedCoach = assignedCoach;
+    if (batch !== undefined) update.batch = normalizeBatch(batch);
+    if (trainingGroup !== undefined) update.trainingGroup = normalizeTrainingGroup(trainingGroup);
+    if (enrollments !== undefined) {
+      const enrollmentResult = normalizeStudentEnrollments(sport ?? student.sport, trainingGroup ?? student.trainingGroup, enrollments);
+      if (enrollmentResult.error) {
+        return res.status(400).json({ success: false, message: enrollmentResult.error });
+      }
+      update.enrollments = enrollmentResult.enrollments;
+      update.sport = enrollmentResult.enrollments[0].sport;
+      update.trainingGroup = enrollmentResult.enrollments[0].trainingGroup;
+    } else if (sport !== undefined || trainingGroup !== undefined) {
+      const currentEnrollments = studentEnrollments(student);
+      const primary = currentEnrollments[0] || { sport: student.sport, trainingGroup: student.trainingGroup };
+      const nextSport = sport !== undefined ? sport : primary.sport;
+      const nextGroup = trainingGroup !== undefined
+        ? trainingGroup
+        : (sport !== undefined && sport !== primary.sport ? deriveTrainingGroup({ sport: nextSport, sportLevel: student.sportLevel }) : primary.trainingGroup);
+      const enrollmentResult = normalizeStudentEnrollments(nextSport, nextGroup, [
+        { sport: nextSport, trainingGroup: nextGroup },
+        ...currentEnrollments.slice(1)
+      ]);
+      if (enrollmentResult.error) {
+        return res.status(400).json({ success: false, message: enrollmentResult.error });
+      }
+      update.enrollments = enrollmentResult.enrollments;
+      update.sport = enrollmentResult.enrollments[0].sport;
+      update.trainingGroup = enrollmentResult.enrollments[0].trainingGroup;
+    }
+    if (monthlyFee !== undefined) update.monthlyFee = Math.max(0, Number(monthlyFee) || 0);
     if (fees !== undefined) update.fees = fees;
     if (kitFees !== undefined) update.kitFees = kitFees;
 
@@ -718,18 +1060,116 @@ app.put('/api/students/:id', authenticate, authorize(['admin', 'head_coach']), a
   }
 });
 
+// 4.2d DELETE /api/students/:id: [Admin, Head Coach] Soft-archive a student.
+// Historical attendance and fee records are preserved; the student is marked
+// Archived so they no longer appear in current student lists.
+app.delete('/api/students/:id', authenticate, authorize(['admin', 'head_coach']), async (req, res) => {
+  try {
+    let student;
+    try {
+      student = await User.findById(req.params.id);
+    } catch (e) {
+      student = null;
+    }
+    if (!student) student = await User.findOne({ username: req.params.id });
+    if (!student || student.role !== 'student') {
+      return res.status(404).json({ success: false, message: 'Student record not found.' });
+    }
+
+    if (student.status === 'Archived') {
+      return res.status(400).json({ success: false, message: 'Student is already archived.' });
+    }
+
+    const updated = await User.findByIdAndUpdate(student._id, { status: 'Archived' }, { new: true });
+    return res.json({ success: true, message: `Student "${updated.name}" archived. Historical attendance and fee records are preserved.`, data: updated.toJSON ? updated.toJSON() : updated });
+  } catch (err) {
+    console.error('Error archiving student:', err);
+    return res.status(500).json({ success: false, message: 'Error archiving student record.' });
+  }
+});
+
+// 4.2e DELETE /api/students/:id/permanent: [Admin only] Permanently delete a
+// student record. Distinct from the soft-archive endpoint above: this is the
+// operation behind the Admin "Delete Student" confirmation dialog, and it
+// actually removes the user record (attendance/payment rows referencing the
+// student are left untouched as historical records).
+app.delete('/api/students/:id/permanent', authenticate, authorize(['admin']), async (req, res) => {
+  try {
+    let student;
+    try {
+      student = await User.findById(req.params.id);
+    } catch (e) {
+      student = null;
+    }
+    if (!student) student = await User.findOne({ username: req.params.id });
+    if (!student || student.role !== 'student') {
+      return res.status(404).json({ success: false, message: 'Student record not found.' });
+    }
+    const [attendanceCount, paymentCount] = await Promise.all([
+      Attendance.countDocuments({ targetUserId: String(student._id || student.id) }),
+      Payment.countDocuments({ studentId: String(student._id || student.id) })
+    ]);
+    if (attendanceCount || paymentCount) {
+      return res.status(409).json({
+        success: false,
+        message: `This student has ${attendanceCount} attendance record(s) and ${paymentCount} payment record(s). Archive the student instead to preserve history.`
+      });
+    }
+    const deleted = await User.findByIdAndDelete(student._id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Student record not found.' });
+    }
+    return res.json({ success: true, message: `Student "${student.name}" deleted permanently.`, data: { _id: student._id, username: student.username, name: student.name } });
+  } catch (err) {
+    console.error('Error deleting student:', err);
+    return res.status(500).json({ success: false, message: 'Error deleting student record.' });
+  }
+});
+
+// Restore a soft-archived student account without changing its enrollment or history.
+app.post('/api/students/:id/restore', authenticate, authorize(['admin', 'head_coach']), async (req, res) => {
+  try {
+    let student;
+    try { student = await User.findById(req.params.id); } catch { student = null; }
+    if (!student) student = await User.findOne({ username: req.params.id });
+    if (!student || student.role !== 'student') {
+      return res.status(404).json({ success: false, message: 'Student record not found.' });
+    }
+    if (student.status !== 'Archived') {
+      return res.status(409).json({ success: false, message: 'Student is not archived.' });
+    }
+    const restored = await User.findByIdAndUpdate(student._id, { status: 'Active' }, { new: true });
+    return res.json({ success: true, message: `Student "${restored.name}" restored.`, data: restored.toJSON ? restored.toJSON() : restored });
+  } catch (err) {
+    console.error('Error restoring student:', err);
+    return res.status(500).json({ success: false, message: 'Error restoring student record.' });
+  }
+});
+
 // 4.2 GET /api/students: [Admin, Head Coach, Coach] Fetch active regular students (filterable by ?sport=)
 app.get('/api/students', authenticate, authorize(['admin', 'head_coach', 'coach']), async (req, res) => {
   try {
     const { sport } = req.query;
-    const query = { role: 'student' };
-
-    if (sport && sport !== 'All') {
-      query.sport = sport;
+    const wantGroup = normalizeTrainingGroup(req.query.group);
+    if (req.query.group && !wantGroup) {
+      return res.status(400).json({ success: false, message: 'Unknown training group. Use one of: archery, skating-juniors, silambam, skating-seniors.' });
     }
-
-    const students = await User.find(query);
-    const sanitized = students.map((s) => (s.toJSON ? s.toJSON() : s));
+    if (wantGroup && req.user.role === 'coach' && !coachCanAccessGroup(req.user, wantGroup)) {
+      return res.status(403).json({ success: false, message: 'Coaches can only view students in their assigned training group.' });
+    }
+    let students = await User.find({ role: 'student' });
+    // Active roster by default; archived students only when explicitly requested.
+    if (req.query.status) {
+      students = students.filter((s) => String(s.status || 'Active') === req.query.status);
+    } else {
+      students = students.filter((s) => s.status !== 'Archived');
+    }
+    const coachUser = req.user.role === 'coach' ? req.user : null;
+    const filtered = students.map((student) => ({
+      student,
+      enrollment: findStudentEnrollment(student, sport, wantGroup, coachUser)
+    })).filter(({ enrollment }) => Boolean(enrollment));
+    const sanitized = filtered.map(({ student, enrollment }) => serializeStudent(student, enrollment));
 
     return res.json({
       success: true,
@@ -755,6 +1195,39 @@ app.get('/api/archive-students', authenticate, authorize(['admin']), async (req,
     }
 
     const sanitized = records.map((r) => (r.toJSON ? r.toJSON() : r));
+
+    // Merge soft-archived student accounts (archived via the student list
+    // Archive action) so they are listed and searchable here alongside the
+    // legacy archive entries, instead of disappearing from the UI entirely.
+    try {
+      const term = search.trim().toLowerCase();
+      const archivedUsers = (await User.find({ role: 'student', status: 'Archived' })).filter((u) => {
+        if (!term) return true;
+        return [u.name, u.username, u.phone, u.contactNumbers, u.contactNumber, u.sport, u.parentName]
+          .some((v) => String(v || '').toLowerCase().includes(term));
+      });
+      archivedUsers.forEach((u) => {
+        const contact = u.phone || u.contactNumbers || u.contactNumber || '';
+        sanitized.push({
+          _id: u._id,
+          id: u._id,
+          username: u.username,
+          studentName: u.name || '',
+          sportsSelected: u.sport || 'General',
+          dateOfBirth: u.dateOfBirth ? String(u.dateOfBirth).slice(0, 10) : '',
+          gender: u.gender || '',
+          parentName: u.parentName || '',
+          contactNumber: contact,
+          permanentAddress: u.address || '',
+          address: u.address || '',
+          enrollmentDate: u.enrollmentDate ? String(u.enrollmentDate).slice(0, 10) : '',
+          archivedAt: u.updatedAt || u.createdAt || '',
+          source: 'student-archive'
+        });
+      });
+    } catch (mergeErr) {
+      console.error('Error merging archived students into archive list:', mergeErr);
+    }
 
     return res.json({
       success: true,
@@ -808,10 +1281,10 @@ app.post('/api/archive-students', authenticate, authorize(['admin']), async (req
 });
 
 // 5. PUT /api/students/:id/fees: [Admin, Head Coach, Coach] Update both Tuition Fees and Kit Fees
-app.put('/api/students/:id/fees', authenticate, authorize(['admin', 'head_coach', 'coach']), async (req, res) => {
+app.put('/api/students/:id/fees', authenticate, authorize(['admin', 'head_coach']), async (req, res) => {
   try {
     const { id } = req.params;
-    const { total, paid, kitTotal, kitPaid, fees, kitFees, paymentMethod, tuitionPaymentMethod, kitPaymentMethod } = req.body;
+    const { total, paid, kitTotal, kitPaid, fees, kitFees, paymentMethod, tuitionPaymentMethod, kitPaymentMethod, monthlyFee, batch } = req.body;
 
     let student = await User.findById(id);
     if (!student) {
@@ -833,22 +1306,26 @@ app.put('/api/students/:id/fees', authenticate, authorize(['admin', 'head_coach'
      const tuitionPayment = tuitionPaymentMethod || paymentMethod || fees?.paymentMethod || student.fees?.paymentMethod || '';
      const kitPayment = kitPaymentMethod || paymentMethod || kitFees?.paymentMethod || student.kitFees?.paymentMethod || '';
 
+     const feeUpdate = {
+       fees: {
+         total: tuitionTotal,
+         paid: tuitionPaid,
+         due: tuitionDue,
+         paymentMethod: tuitionPayment
+       },
+       kitFees: {
+         total: uniformTotal,
+         paid: uniformPaid,
+         due: uniformDue,
+         paymentMethod: kitPayment
+       }
+     };
+     if (monthlyFee !== undefined && Number(monthlyFee) >= 0) feeUpdate.monthlyFee = Number(monthlyFee) || 0;
+     if (batch !== undefined) feeUpdate.batch = normalizeBatch(batch);
+
      const updatedStudent = await User.findByIdAndUpdate(
        student._id,
-       {
-         fees: {
-           total: tuitionTotal,
-           paid: tuitionPaid,
-           due: tuitionDue,
-           paymentMethod: tuitionPayment
-         },
-         kitFees: {
-           total: uniformTotal,
-           paid: uniformPaid,
-           due: uniformDue,
-           paymentMethod: kitPayment
-         }
-       },
+       feeUpdate,
        { new: true }
      );
 
@@ -907,7 +1384,11 @@ app.put('/api/coaches/:id/salary', authenticate, authorize(['admin']), async (re
 app.post('/api/attendance/student', authenticate, authorize(['admin', 'head_coach', 'coach']), async (req, res) => {
   try {
     const target = req.body.targetUserId || req.body.studentId || req.body.studentUsername;
-    const { date, status, sport } = req.body;
+    const { date, status, sport, batch } = req.body;
+    const reqGroup = normalizeTrainingGroup(req.body.group || req.body.trainingGroup);
+    if ((req.body.group || req.body.trainingGroup) && !reqGroup) {
+      return res.status(400).json({ success: false, message: 'Unknown training group. Use one of: archery, skating-juniors, silambam, skating-seniors.' });
+    }
 
     if (!target || !date || !status) {
       return res.status(400).json({ success: false, message: 'targetUserId, date, and status are required.' });
@@ -921,20 +1402,42 @@ app.post('/api/attendance/student', authenticate, authorize(['admin', 'head_coac
       return res.status(404).json({ success: false, message: 'Target user is not a valid registered student.' });
     }
 
-    if (!['Present', 'Absent', 'Late'].includes(status)) {
-      return res.status(400).json({ success: false, message: 'Status must be Present, Absent, or Late.' });
+    if (!coachCanAccessSport(req.user, student.sport)) {
+      return res.status(403).json({ success: false, message: 'Coaches can only mark attendance for their assigned sport.' });
+    }
+
+    const studentGroup = deriveTrainingGroup(student);
+    if (reqGroup) {
+      if (!coachCanAccessGroup(req.user, reqGroup)) {
+        return res.status(403).json({ success: false, message: 'Coaches can only mark attendance for their assigned training group.' });
+      }
+      if (studentGroup !== reqGroup) {
+        return res.status(400).json({ success: false, message: `${student.name} does not belong to the selected training group.` });
+      }
+      const sessionError = await trainingSessionError(reqGroup, date);
+      if (sessionError) return res.status(400).json({ success: false, message: sessionError });
+    }
+
+    if (!['Present', 'Absent'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Student attendance status must be Present or Absent.' });
     }
 
     const assignedSport = sport || student.sport || 'General';
+    const assignedBatch = normalizeBatch(batch) || student.batch || '';
 
-    const record = await Attendance.create({
-      targetUserId: student._id,
-      targetRole: 'student',
-      sport: assignedSport,
-      date,
-      status,
-      markedBy: req.user._id
-    });
+    const record = await Attendance.findOneAndUpdate(
+      { targetUserId: student._id, date, trainingGroup: studentGroup },
+      {
+        targetRole: 'student',
+        sport: assignedSport,
+        batch: assignedBatch,
+        trainingGroup: studentGroup,
+        date,
+        status,
+        markedBy: req.user._id
+      },
+      { upsert: true, new: true }
+    );
 
     return res.json({
       success: true,
@@ -951,7 +1454,7 @@ app.post('/api/attendance/student', authenticate, authorize(['admin', 'head_coac
 app.post('/api/attendance/coach', authenticate, authorize(['admin', 'head_coach']), async (req, res) => {
   try {
     const target = req.body.targetUserId || req.body.coachId || req.body.coachUsername;
-    const { date, status, sport } = req.body;
+    const { date, status, sport, batch } = req.body;
 
     if (!target || !date || !status) {
       return res.status(400).json({ success: false, message: 'targetUserId, date, and status are required.' });
@@ -965,18 +1468,24 @@ app.post('/api/attendance/coach', authenticate, authorize(['admin', 'head_coach'
       return res.status(404).json({ success: false, message: 'Target user is not a valid registered coach.' });
     }
 
-    if (!['Present', 'Absent', 'Late'].includes(status)) {
-      return res.status(400).json({ success: false, message: 'Status must be Present, Absent, or Late.' });
+    if (!['Present', 'Absent'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Status must be Present or Absent.' });
     }
 
-    const record = await Attendance.create({
-      targetUserId: coach._id,
-      targetRole: 'coach',
-      sport: sport || coach.sport || 'Physical Fitness',
-      date,
-      status,
-      markedBy: req.user._id
-    });
+    // Upsert by coach + date (unique index): one record per coach per day,
+    // re-marking updates the existing record instead of duplicating it.
+    const record = await Attendance.findOneAndUpdate(
+      { targetUserId: coach._id, date },
+      {
+        targetRole: 'coach',
+        sport: sport || coach.sport || 'Physical Fitness',
+        batch: normalizeBatch(batch) || coach.batch || '',
+        date,
+        status,
+        markedBy: req.user._id
+      },
+      { upsert: true, new: true }
+    );
 
     return res.json({
       success: true,
@@ -989,10 +1498,91 @@ app.post('/api/attendance/coach', authenticate, authorize(['admin', 'head_coach'
   }
 });
 
-// 9. GET /api/attendance: Filter attendance by role, sport, date, or user ID
+// 8b. POST /api/attendance/coach/bulk: [Admin, Head Coach] Save a full
+// coach attendance list for one date in a single request (upsert per
+// coach, mirroring POST /api/attendance/bulk for students). Re-saving
+// a coach for the same date updates the existing record instead of
+// creating a duplicate (unique coach+date index).
+app.post('/api/attendance/coach/bulk', authenticate, authorize(['admin', 'head_coach']), async (req, res) => {
+  try {
+    const { date } = req.body;
+    let entries = [];
+    if (Array.isArray(req.body.records)) entries = req.body.records;
+    else if (req.body.marks && typeof req.body.marks === 'object') {
+      entries = Object.entries(req.body.marks).map(([coachId, status]) => ({ coachId, status }));
+    }
+
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(String(date))) {
+      return res.status(400).json({ success: false, message: 'A valid date (YYYY-MM-DD) is required.' });
+    }
+    if (!entries.length) {
+      return res.status(400).json({ success: false, message: 'No attendance records were provided.' });
+    }
+
+    const resolved = [];
+    const seen = new Set();
+    for (const entry of entries) {
+      const target = entry.coachId || entry.targetUserId || entry.coachUsername;
+      const status = entry.status;
+      if (!target || !['Present', 'Absent'].includes(status)) {
+        return res.status(400).json({ success: false, message: 'Each record needs a coachId and a status of Present or Absent.' });
+      }
+      let coach = await User.findById(target);
+      if (!coach) coach = await User.findOne({ username: target });
+      if (!coach || (coach.role !== 'coach' && coach.role !== 'head_coach')) {
+        return res.status(404).json({ success: false, message: `Coach "${target}" was not found.` });
+      }
+      const key = String(coach._id);
+      if (seen.has(key)) {
+        // Same coach listed twice for one date: keep the last mark.
+        const existing = resolved.find((r) => String(r.coach._id) === key);
+        if (existing) existing.status = status;
+        continue;
+      }
+      seen.add(key);
+      resolved.push({ coach, status });
+    }
+
+    const saved = [];
+    for (const { coach, status } of resolved) {
+      const record = await Attendance.findOneAndUpdate(
+        { targetUserId: coach._id, date },
+        {
+          targetRole: 'coach',
+          sport: coach.sport || 'Physical Fitness',
+          batch: coach.batch || '',
+          date,
+          status,
+          markedBy: req.user._id
+        },
+        { upsert: true, new: true }
+      );
+      saved.push(record);
+    }
+
+    return res.json({
+      success: true,
+      message: `Saved attendance for ${saved.length} coach${saved.length === 1 ? '' : 'es'} on ${date}.`,
+      count: saved.length,
+      data: saved
+    });
+  } catch (err) {
+    console.error('Error saving bulk coach attendance:', err);
+    return res.status(500).json({ success: false, message: 'Error saving coach attendance.' });
+  }
+});
+
+// 9. GET /api/attendance: Filter attendance by role, sport, batch, date/month/year, or user ID
 app.get('/api/attendance', authenticate, async (req, res) => {
   try {
-    const { role, targetUserId, date, sport } = req.query;
+    const { role, targetUserId, date, sport, batch, month, year, search } = req.query;
+    const wantGroup = normalizeTrainingGroup(req.query.group);
+    if (req.query.group && !wantGroup) {
+      return res.status(400).json({ success: false, message: 'Unknown training group. Use one of: archery, skating-juniors, silambam, skating-seniors.' });
+    }
+    if (wantGroup && req.user.role === 'coach' && !coachCanAccessGroup(req.user, wantGroup)) {
+      return res.status(403).json({ success: false, message: 'Coaches can only view attendance for their assigned training group.' });
+    }
     const query = {};
 
     // Role-based authorization rules on attendance logs
@@ -1003,27 +1593,541 @@ app.get('/api/attendance', authenticate, async (req, res) => {
       // Coaches can view student attendance
       query.targetRole = 'student';
       if (targetUserId) query.targetUserId = targetUserId;
-      if (sport && sport !== 'All') query.sport = sport;
     } else if (req.user.role === 'head_coach') {
       // Head coach can view coach attendance OR student attendance lists
       query.targetRole = role || 'coach';
       if (targetUserId) query.targetUserId = targetUserId;
-      if (sport && sport !== 'All') query.sport = sport;
     } else if (req.user.role === 'admin') {
       if (role) query.targetRole = role;
       if (targetUserId) query.targetUserId = targetUserId;
-      if (sport && sport !== 'All') query.sport = sport;
     }
 
     if (date) {
       query.date = date;
     }
 
-    const records = await Attendance.find(query);
+    let records = await Attendance.find(query);
+
+    const wantBatch = normalizeBatch(batch);
+    records = records.filter((record) => {
+      const plain = typeof record.toObject === 'function' ? record.toObject() : record;
+      const recSport = plain.sport || plain.targetUserId?.sport || '';
+      if (req.user.role === 'coach') {
+        if (!coachCanAccessSport(req.user, recSport)) return false;
+        const recGroup = plain.trainingGroup || deriveTrainingGroup(plain.targetUserId || {});
+        const coachGroups = accessibleGroups(req.user);
+        if (coachGroups.length && !coachGroups.includes(recGroup)) return false;
+      }
+      if (sport && sport !== 'All' && !sportVariants(sport).includes(recSport) && canonicalSport(recSport) !== canonicalSport(sport)) return false;
+
+      const recBatch = plain.batch || plain.targetUserId?.batch || '';
+      if ((wantBatch === 'Batch 1' || wantBatch === 'Batch 2') && recBatch !== wantBatch) return false;
+
+      if (wantGroup) {
+        const recGroup = plain.trainingGroup || deriveTrainingGroup(plain.targetUserId || {});
+        if (recGroup !== wantGroup) return false;
+      }
+
+      if (month && !String(plain.date || '').startsWith(String(month))) return false;
+      if (year && !String(plain.date || '').startsWith(String(year))) return false;
+
+      if (search) {
+        const q = String(search).toLowerCase();
+        const haystack = `${plain.targetUserId?.name || ''} ${plain.targetUserId?.username || ''}`.toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    }).map((record) => {
+      const plain = typeof record.toObject === 'function' ? record.toObject() : { ...record };
+      if (!plain.batch) plain.batch = plain.targetUserId?.batch || '';
+      return plain;
+    });
+
     return res.json({ success: true, count: records.length, data: records });
   } catch (err) {
     console.error('Error fetching attendance records:', err);
     return res.status(500).json({ success: false, message: 'Error fetching attendance records.' });
+  }
+});
+
+// 9b. POST /api/attendance/bulk: [Admin, Head Coach, Coach] Save a full
+// batch attendance list for one date in a single request (upsert per student).
+app.post('/api/attendance/bulk', authenticate, authorize(['admin', 'head_coach', 'coach']), async (req, res) => {
+  try {
+    const { date, sport, batch } = req.body;
+    const reqGroup = normalizeTrainingGroup(req.body.group || req.body.trainingGroup);
+    if ((req.body.group || req.body.trainingGroup) && !reqGroup) {
+      return res.status(400).json({ success: false, message: 'Unknown training group. Use one of: archery, skating-juniors, silambam, skating-seniors.' });
+    }
+    let entries = [];
+    if (Array.isArray(req.body.records)) entries = req.body.records;
+    else if (req.body.marks && typeof req.body.marks === 'object') {
+      entries = Object.entries(req.body.marks).map(([studentId, status]) => ({ studentId, status }));
+    }
+
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(String(date))) {
+      return res.status(400).json({ success: false, message: 'A valid date (YYYY-MM-DD) is required.' });
+    }
+    if (!entries.length) {
+      return res.status(400).json({ success: false, message: 'No attendance records were provided.' });
+    }
+
+    if (reqGroup) {
+      if (!coachCanAccessGroup(req.user, reqGroup)) {
+        return res.status(403).json({ success: false, message: 'Coaches can only mark attendance for their assigned training group.' });
+      }
+      const sessionError = await trainingSessionError(reqGroup, date);
+      if (sessionError) return res.status(400).json({ success: false, message: sessionError });
+    }
+
+    const wantBatch = normalizeBatch(batch);
+    const resolved = [];
+    for (const entry of entries) {
+      const target = entry.studentId || entry.targetUserId || entry.studentUsername;
+      const status = entry.status;
+      if (!target || !['Present', 'Absent'].includes(status)) {
+        return res.status(400).json({ success: false, message: 'Each record needs a studentId and a status of Present or Absent.' });
+      }
+      let student = await User.findById(target);
+      if (!student) student = await User.findOne({ username: target });
+      if (!student || student.role !== 'student') {
+        return res.status(400).json({ success: false, message: `Student "${target}" was not found.` });
+      }
+      if (!coachCanAccessSport(req.user, student.sport)) {
+        return res.status(403).json({ success: false, message: 'Coaches can only mark attendance for their assigned sport.' });
+      }
+      if (sport && sport !== 'All' && !sportVariants(sport).includes(student.sport)) {
+        return res.status(400).json({ success: false, message: `${student.name} does not belong to ${sport}.` });
+      }
+      if ((wantBatch === 'Batch 1' || wantBatch === 'Batch 2') && (student.batch || '') !== wantBatch) {
+        return res.status(400).json({ success: false, message: `${student.name} does not belong to ${wantBatch}.` });
+      }
+      const studentGroup = deriveTrainingGroup(student);
+      if (reqGroup && studentGroup !== reqGroup) {
+        return res.status(400).json({ success: false, message: `${student.name} does not belong to the selected training group.` });
+      }
+      resolved.push({ student, status, studentGroup });
+    }
+
+    const saved = [];
+    for (const { student, status, studentGroup } of resolved) {
+      const record = await Attendance.findOneAndUpdate(
+        { targetUserId: student._id, date, trainingGroup: studentGroup },
+        {
+          targetRole: 'student',
+          sport: sport || student.sport || 'General',
+          batch: student.batch || wantBatch || '',
+          trainingGroup: studentGroup,
+          date,
+          status,
+          markedBy: req.user._id
+        },
+        { upsert: true, new: true }
+      );
+      saved.push(record);
+    }
+
+    return res.json({
+      success: true,
+      message: `Saved attendance for ${saved.length} student(s) on ${date}.`,
+      count: saved.length,
+      data: saved
+    });
+  } catch (err) {
+    console.error('Error saving bulk attendance:', err);
+    return res.status(500).json({ success: false, message: 'Error saving attendance.' });
+  }
+});
+
+// 9c. GET /api/management/meta: sports + batch counts visible to the caller
+// (a regular coach only sees their assigned sport).
+app.get('/api/management/meta', authenticate, authorize(['admin', 'head_coach', 'coach']), async (req, res) => {
+  try {
+    const info = await AcademyInfo.findOne();
+    const coachScoped = req.user.role === 'coach' && req.user.sport && req.user.sport !== 'All';
+    const students = (await User.find({ role: 'student' }))
+      .filter(isCurrentStudent);
+
+    const names = new Set((info?.sportsAvailable || []).map(canonicalSport));
+    students.forEach((student) => studentEnrollments(student).forEach((enrollment) => {
+      if (!coachScoped || coachCanAccessSport(req.user, enrollment.sport)) {
+        names.add(canonicalSport(enrollment.sport || 'Physical Fitness'));
+      }
+    }));
+    if (coachScoped) names.clear(), names.add(canonicalSport(req.user.sport));
+
+    const sports = [...names].filter(Boolean).map((name) => {
+      const scoped = students.filter((student) => studentEnrollments(student).some((enrollment) =>
+        canonicalSport(enrollment.sport || '') === name && (!coachScoped || coachCanAccessSport(req.user, enrollment.sport))
+      ));
+      return {
+        name,
+        total: scoped.length,
+        batch1: scoped.filter((s) => s.batch === 'Batch 1').length,
+        batch2: scoped.filter((s) => s.batch === 'Batch 2').length,
+        unassigned: scoped.filter((s) => !normalizeBatch(s.batch)).length
+      };
+    }).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+
+    const schedules = await Schedule.findAll();
+    const scheduleByGroup = new Map(schedules.map((sc) => [sc.group, sc]));
+    const myGroups = accessibleGroups(req.user);
+    const groups = TRAINING_GROUPS.map((meta) => ({
+      ...describeSchedule(meta.group, scheduleByGroup.get(meta.group)),
+      count: students.filter((student) => studentEnrollments(student).some((enrollment) =>
+        enrollment.trainingGroup === meta.group && (!coachScoped || coachCanAccessSport(req.user, enrollment.sport))
+      )).length,
+      accessible: myGroups.includes(meta.group)
+    }));
+
+    return res.json({
+      success: true,
+      data: {
+        sports,
+        batches: BATCHES,
+        groups,
+        yourGroups: myGroups,
+        role: req.user.role,
+        coachSport: coachScoped ? canonicalSport(req.user.sport) : null
+      }
+    });
+  } catch (err) {
+    console.error('Error fetching management meta:', err);
+    return res.status(500).json({ success: false, message: 'Error retrieving management options.' });
+  }
+});
+
+// 9c2. Training schedules: the four schedule-based training groups.
+// GET is available to every signed-in user (the UI needs days/times to show
+// session hints); updating the configuration is Admin-only and enforced here.
+app.get('/api/schedules', authenticate, async (req, res) => {
+  try {
+    const schedules = await Schedule.findAll();
+    const byGroup = new Map(schedules.map((sc) => [sc.group, sc]));
+    return res.json({
+      success: true,
+      data: TRAINING_GROUPS.map((meta) => describeSchedule(meta.group, byGroup.get(meta.group))),
+      yourGroups: accessibleGroups(req.user),
+      role: req.user.role
+    });
+  } catch (err) {
+    console.error('Error fetching training schedules:', err);
+    return res.status(500).json({ success: false, message: 'Error retrieving training schedules.' });
+  }
+});
+
+app.put('/api/schedules', authenticate, authorize(['admin']), async (req, res) => {
+  try {
+    const list = Array.isArray(req.body?.schedules) ? req.body.schedules : [];
+    const updated = await Schedule.replaceAll(list);
+    const byGroup = new Map(updated.map((sc) => [sc.group, sc]));
+    return res.json({
+      success: true,
+      message: 'Training schedules updated.',
+      data: TRAINING_GROUPS.map((meta) => describeSchedule(meta.group, byGroup.get(meta.group)))
+    });
+  } catch (err) {
+    console.error('Error updating training schedules:', err);
+    return res.status(err.status || 500).json({ success: false, message: err.message || 'Error updating training schedules.' });
+  }
+});
+
+// 9d. GET /api/management/students: complete roster for Attendance/Fees pages.
+// Filters: ?sport=&batch=&search=&status= (default: current students only;
+// status=Archived lists archived, status=All lists everyone).
+// Regular coaches are scoped to their sport.
+app.get('/api/management/students', authenticate, authorize(['admin', 'head_coach', 'coach']), async (req, res) => {
+  try {
+    const { sport, batch, search, status } = req.query;
+    const wantBatch = normalizeBatch(batch);
+    const wantGroup = normalizeTrainingGroup(req.query.group);
+    if (req.query.group && !wantGroup) {
+      return res.status(400).json({ success: false, message: 'Unknown training group. Use one of: archery, skating-juniors, silambam, skating-seniors.' });
+    }
+    if (wantGroup && req.user.role === 'coach' && !coachCanAccessGroup(req.user, wantGroup)) {
+      return res.status(403).json({ success: false, message: 'Coaches can only view students in their assigned training group.' });
+    }
+
+    let students = await User.find({ role: 'student' });
+    const selectedEnrollments = new Map();
+    students = students.filter((student) => {
+      const enrollment = findStudentEnrollment(
+        student,
+        sport,
+        wantGroup,
+        req.user.role === 'coach' ? req.user : null
+      );
+      if (!enrollment) return false;
+      selectedEnrollments.set(String(student._id || student.id), enrollment);
+      if (status === 'Archived') { if (student.status !== 'Archived') return false; }
+      else if (status !== 'All' && !isCurrentStudent(student)) return false;
+      if ((wantBatch === 'Batch 1' || wantBatch === 'Batch 2') && (student.batch || '') !== wantBatch) return false;
+      return studentMatchesSearch(student, search);
+    }).sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+
+    const latestPaymentDateByStudent = new Map();
+    if (['admin', 'head_coach'].includes(req.user.role)) {
+      const studentIds = new Set(students.map((student) => String(student._id || student.id)));
+      const payments = await Payment.find();
+      payments.forEach((payment) => {
+        const plain = typeof payment.toObject === 'function' ? payment.toObject() : payment;
+        const studentId = String(plain.studentId?._id || plain.studentId || '');
+        if (!studentIds.has(studentId)) return;
+        const paymentDate = String(plain.paymentDate || '').slice(0, 10);
+        if (paymentDate && (!latestPaymentDateByStudent.has(studentId) || paymentDate > latestPaymentDateByStudent.get(studentId))) {
+          latestPaymentDateByStudent.set(studentId, paymentDate);
+        }
+      });
+    }
+
+    return res.json({
+      success: true,
+      count: students.length,
+      data: students.map((student) => {
+        const studentId = String(student._id || student.id);
+        const serialized = serializeStudent(student, selectedEnrollments.get(studentId));
+        if (latestPaymentDateByStudent.has(studentId)) {
+          serialized.latestPaymentDate = latestPaymentDateByStudent.get(studentId);
+        }
+        return serialized;
+      })
+    });
+  } catch (err) {
+    console.error('Error fetching management roster:', err);
+    return res.status(500).json({ success: false, message: 'Error retrieving student roster.' });
+  }
+});
+
+// 9e. GET /api/fees/monthly: per-student row for one month of one year.
+// Amount Paid is the sum of append-only payment transactions for that month.
+app.get('/api/fees/monthly', authenticate, authorize(['admin', 'head_coach']), async (req, res) => {
+  try {
+    const now = new Date();
+    const year = Number(req.query.year) || now.getFullYear();
+    const month = Number(req.query.month) || now.getMonth() + 1;
+    const { sport, batch, search } = req.query;
+    const wantBatch = normalizeBatch(batch);
+    const wantGroup = normalizeTrainingGroup(req.query.group);
+    if (req.query.group && !wantGroup) {
+      return res.status(400).json({ success: false, message: 'Unknown training group. Use one of: archery, skating-juniors, silambam, skating-seniors.' });
+    }
+
+    let students = await User.find({ role: 'student' });
+    students = students.filter((s) => {
+      if (!isCurrentStudent(s)) return false;
+      if (wantGroup) {
+        if (!findStudentEnrollment(s, sport, wantGroup, req.user.role === 'coach' ? req.user : null)) return false;
+      } else {
+        if (!coachCanAccessSport(req.user, s.sport)) return false;
+        if (sport && sport !== 'All' && canonicalSport(s.sport || '') !== canonicalSport(sport)) return false;
+      }
+      if ((wantBatch === 'Batch 1' || wantBatch === 'Batch 2') && (s.batch || '') !== wantBatch) return false;
+      return studentMatchesSearch(s, search);
+    }).sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+
+    const payments = await Payment.find({ year });
+    const paidByStudentMonth = {};
+    const latestPaymentDateByStudentMonth = {};
+    payments.forEach((p) => {
+      const plain = typeof p.toObject === 'function' ? p.toObject() : p;
+      const sid = String(plain.studentId?._id || plain.studentId || '');
+      const key = `${sid}|${Number(plain.month)}`;
+      paidByStudentMonth[key] = (paidByStudentMonth[key] || 0) + Number(plain.amount || 0);
+      const paymentDate = String(plain.paymentDate || '').slice(0, 10);
+      if (paymentDate && (!latestPaymentDateByStudentMonth[key] || paymentDate > latestPaymentDateByStudentMonth[key])) {
+        latestPaymentDateByStudentMonth[key] = paymentDate;
+      }
+    });
+
+    const rows = students.map((s) => {
+      const student = serializeStudent(s);
+      const monthFee = effectiveMonthlyFee(student);
+      const amountPaid = paidByStudentMonth[`${String(student._id || student.id)}|${month}`] || 0;
+      const pending = Math.max(0, monthFee - amountPaid);
+      return {
+        studentId: student._id || student.id,
+        username: student.username,
+        name: student.name,
+        sport: student.sport,
+        batch: student.batch || '',
+        trainingGroup: student.trainingGroup || '',
+        phone: student.phone || '',
+        month,
+        year,
+        latestPaymentDate: latestPaymentDateByStudentMonth[`${String(student._id || student.id)}|${month}`] || '',
+        monthFee,
+        totalFee: monthFee,
+        amountPaid,
+        pendingAmount: pending,
+        pending,
+        status: monthPaymentStatus(monthFee, amountPaid),
+        fees: student.fees,
+        monthlyFee: monthFee
+      };
+    });
+
+    return res.json({ success: true, count: rows.length, year, month, data: rows });
+  } catch (err) {
+    console.error('Error fetching monthly fees:', err);
+    return res.status(500).json({ success: false, message: 'Error retrieving monthly fee list.' });
+  }
+});
+
+// 9f. POST /api/fees/payments: [Admin, Head Coach] record an actual payment.
+// Appends an immutable transaction, updates the student's aggregate paid/due,
+// and never rewrites earlier transactions. Regular coaches have view-only fee
+// access and cannot record or modify payments.
+app.post('/api/fees/payments', authenticate, authorize(['admin', 'head_coach']), async (req, res) => {
+  try {
+    const { studentId, year, month, amount, method, reference, note, paymentDate, monthlyFee } = req.body;
+    const target = studentId || req.body.id;
+
+    const parsedYear = Number(year);
+    const parsedMonth = Number(month);
+    const parsedAmount = Number(amount);
+    if (!target || !Number.isInteger(parsedYear) || parsedYear < 2000 || parsedYear > 2100 || !Number.isInteger(parsedMonth) || parsedMonth < 1 || parsedMonth > 12 || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      return res.status(400).json({ success: false, message: 'studentId, a valid year/month, and an amount greater than zero are required.' });
+    }
+
+    let student = await User.findById(target);
+    if (!student) student = await User.findOne({ username: target });
+    if (!student || student.role !== 'student') {
+      return res.status(404).json({ success: false, message: 'Student record not found.' });
+    }
+    if (!coachCanAccessSport(req.user, student.sport)) {
+      return res.status(403).json({ success: false, message: 'Coaches can only record payments for students in their assigned sport.' });
+    }
+
+    const payment = await Payment.create({
+      studentId: student._id,
+      sport: student.sport || '',
+      batch: student.batch || '',
+      year: parsedYear,
+      month: parsedMonth,
+      amount: parsedAmount,
+      method: method || 'Cash',
+      reference: reference || '',
+      note: note || '',
+      paymentDate: paymentDate || todayISODate(),
+      recordedBy: req.user._id
+    });
+
+    const total = Number(student.fees?.total || 0);
+    const paidSoFar = Number(student.fees?.paid || 0);
+    const newPaid = total > 0 ? Math.min(total, paidSoFar + parsedAmount) : paidSoFar + parsedAmount;
+
+    const update = {
+      fees: {
+        total,
+        paid: newPaid,
+        due: Math.max(0, total - newPaid),
+        paymentMethod: method || student.fees?.paymentMethod || ''
+      }
+    };
+    if (monthlyFee !== undefined && Number(monthlyFee) > 0) update.monthlyFee = Number(monthlyFee);
+
+    const updatedStudent = await User.findByIdAndUpdate(student._id, update, { new: true });
+
+    const monthFee = effectiveMonthlyFee(updatedStudent);
+    const yearPayments = await Payment.find({ studentId: String(updatedStudent._id || updatedStudent.id), year: parsedYear });
+    const monthPaid = yearPayments
+      .map((p) => (typeof p.toObject === 'function' ? p.toObject() : p))
+      .filter((p) => Number(p.month) === parsedMonth)
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    return res.status(201).json({
+      success: true,
+      message: `Payment of ₹${parsedAmount.toLocaleString('en-IN')} recorded for ${updatedStudent.name}.`,
+      data: {
+        payment,
+        student: serializeStudent(updatedStudent),
+        month: {
+          year: parsedYear,
+          month: parsedMonth,
+          monthFee,
+          amountPaid: monthPaid,
+          pendingAmount: Math.max(0, monthFee - monthPaid),
+          status: monthPaymentStatus(monthFee, monthPaid)
+        }
+      }
+    });
+  } catch (err) {
+    console.error('Error recording fee payment:', err);
+    return res.status(500).json({ success: false, message: 'Error recording payment.' });
+  }
+});
+
+// 9g. GET /api/fees/students/:id/history?year=: full year-wise payment history
+// for one student. Previous months/years remain available via ?year=.
+app.get('/api/fees/students/:id/history', authenticate, authorize(['admin', 'head_coach']), async (req, res) => {
+  try {
+    if (!['admin', 'head_coach', 'coach', 'student'].includes(req.user.role)) {
+      return res.status(403).json({ success: false, message: 'Access denied.' });
+    }
+
+    let student = await User.findById(req.params.id);
+    if (!student) student = await User.findOne({ username: req.params.id });
+    if (!student || student.role !== 'student') {
+      return res.status(404).json({ success: false, message: 'Student record not found.' });
+    }
+
+    if (req.user.role === 'student' && String(req.user._id || req.user.id) !== String(student._id || student.id)) {
+      return res.status(403).json({ success: false, message: 'Access denied to other student fee records.' });
+    }
+    if (!studentEnrollments(student).some((enrollment) => coachCanAccessSport(req.user, enrollment.sport))) {
+      return res.status(403).json({ success: false, message: 'Coaches can only view fee records for their assigned sport.' });
+    }
+
+    const year = Number(req.query.year) || new Date().getFullYear();
+    const monthFee = effectiveMonthlyFee(student);
+    const allPayments = (await Payment.find({ studentId: String(student._id || student.id) }))
+      .map((p) => (typeof p.toObject === 'function' ? p.toObject() : p));
+
+    const availableYears = [...new Set(allPayments.map((p) => Number(p.year)).filter(Boolean))].sort((a, b) => b - a);
+    if (!availableYears.includes(year)) availableYears.unshift(year);
+
+    const months = [];
+    let totalPaidYear = 0;
+    let outstandingYear = 0;
+    for (let m = 1; m <= 12; m += 1) {
+      const txns = allPayments.filter((p) => Number(p.year) === year && Number(p.month) === m);
+      const amountPaid = txns.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+      const pending = Math.max(0, monthFee - amountPaid);
+      totalPaidYear += amountPaid;
+      outstandingYear += pending;
+      months.push({
+        month: m,
+        monthFee,
+        amountPaid,
+        pendingAmount: pending,
+        status: monthPaymentStatus(monthFee, amountPaid),
+        transactions: txns
+      });
+    }
+
+    const yearTransactions = allPayments.filter((p) => Number(p.year) === year);
+
+    return res.json({
+      success: true,
+      data: {
+        student: serializeStudent(student),
+        year,
+        availableYears,
+        monthlyFee: monthFee,
+        months,
+        transactions: yearTransactions,
+        allTransactions: allPayments,
+        totals: {
+          year,
+          totalFeeYear: monthFee > 0 ? monthFee * 12 : Number(student.fees?.total || 0),
+          totalPaidYear,
+          outstandingYear
+        }
+      }
+    });
+  } catch (err) {
+    console.error('Error fetching student fee history:', err);
+    return res.status(500).json({ success: false, message: 'Error retrieving fee history.' });
   }
 });
 
@@ -1050,10 +2154,11 @@ app.get('/api/student/me', authenticate, authorize(['student']), async (req, res
 
     // Fetch student's attendance records to calculate stats
     const attendances = await Attendance.find({ targetUserId: student._id });
-    const totalSessions = attendances.length;
-    const presentCount = attendances.filter((a) => a.status === 'Present').length;
-    const lateCount = attendances.filter((a) => a.status === 'Late').length;
-    const absentCount = attendances.filter((a) => a.status === 'Absent').length;
+    const markedAttendances = attendances.filter((a) => ['Present', 'Absent'].includes(a.status));
+    const totalSessions = markedAttendances.length;
+    const presentCount = markedAttendances.filter((a) => a.status === 'Present').length;
+    const lateCount = 0;
+    const absentCount = markedAttendances.filter((a) => a.status === 'Absent').length;
 
     const attendanceRate = totalSessions > 0
       ? Math.round(((presentCount + lateCount * 0.5) / totalSessions) * 100)
@@ -1096,6 +2201,10 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
     service: 'Vendhan Sports Academy API Server (6 Core Disciplines & Dual Fee Engine)'
   });
+});
+
+app.use('/api', (req, res) => {
+  res.status(404).json({ success: false, message: 'API endpoint not found.' });
 });
 
 // SPA Fallback

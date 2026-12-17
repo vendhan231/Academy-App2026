@@ -18,6 +18,14 @@ const AttendanceSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  batch: {
+    type: String,
+    default: ''
+  },
+  trainingGroup: {
+    type: String,
+    default: ''
+  },
   date: {
     type: String, // YYYY-MM-DD
     required: true
@@ -40,7 +48,9 @@ const AttendanceSchema = new mongoose.Schema({
 });
 
 // Compound unique index ensuring one attendance record per user per date
-AttendanceSchema.index({ targetUserId: 1, date: 1 }, { unique: true });
+// per training session (training group), so the same student can be marked
+// in distinct scheduled sessions on one day without duplicates.
+AttendanceSchema.index({ targetUserId: 1, date: 1, trainingGroup: 1 }, { unique: true });
 
 const MongoAttendanceModel = mongoose.models.Attendance || mongoose.model('Attendance', AttendanceSchema);
 
@@ -50,7 +60,7 @@ class AttendanceModelWrapper {
   static async find(query = {}) {
     if (getIsMongoConnected()) {
       return await MongoAttendanceModel.find(query)
-        .populate('targetUserId', 'name username role sport phone fees kitFees')
+        .populate('targetUserId', 'name username role sport batch trainingGroup sportLevel phone fees kitFees monthlyFee')
         .populate('markedBy', 'name username role')
         .sort({ date: -1, createdAt: -1 });
     }
@@ -75,6 +85,9 @@ class AttendanceModelWrapper {
               username: user.username,
               role: user.role,
               sport: user.sport,
+              batch: user.batch || '',
+              trainingGroup: user.trainingGroup || '',
+              sportLevel: user.sportLevel || '',
               phone: user.phone,
               fees: user.fees,
               kitFees: user.kitFees
@@ -158,7 +171,7 @@ class AttendanceModelWrapper {
       return await MongoAttendanceModel.create(data);
     }
     return await AttendanceModelWrapper.findOneAndUpdate(
-      { targetUserId: data.targetUserId, date: data.date },
+      { targetUserId: data.targetUserId, date: data.date, trainingGroup: data.trainingGroup || '' },
       data,
       { upsert: true, new: true }
     );

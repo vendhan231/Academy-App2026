@@ -18,8 +18,10 @@ let isMongoConnected = false;
 let localStore = {
   users: [],
   attendances: [],
+  payments: [],
   academyInfo: null,
-  archiveStudents: []
+  archiveStudents: [],
+  trainingSchedules: []
 };
 
 // Load or save local storage
@@ -30,6 +32,12 @@ function loadLocalStore() {
       localStore = JSON.parse(data);
       if (!Array.isArray(localStore.archiveStudents)) {
         localStore.archiveStudents = [];
+      }
+      if (!Array.isArray(localStore.payments)) {
+        localStore.payments = [];
+      }
+      if (!Array.isArray(localStore.trainingSchedules)) {
+        localStore.trainingSchedules = [];
       }
     }
   } catch (err) {
