@@ -1056,7 +1056,7 @@ const router = {
         <h2 class="text-xs font-bold text-[#172033] uppercase tracking-wider mb-3">Coach Dashboard</h2>
         <p class="text-[#69756e] text-sm mb-4">Manage student attendance and review active students in your assigned sport.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          ${this.iconCard('fa-calendar-check', 'STUDENT ATTENDANCE', 'Mark Present, Absent, or Leave and view history', "window.router.navigateApp('attendance')", true)}
+          ${this.iconCard('fa-calendar-check', 'STUDENT ATTENDANCE', 'Mark Present or Absent and view history', "window.router.navigateApp('attendance')", true)}
           ${this.iconCard('fa-users', 'CURRENT STUDENT LIST', 'View all active students in your training group', "window.router.navigateApp('feature', 'student_list_coach')", true)}
         </div>
       </div>
@@ -2285,9 +2285,9 @@ const router = {
         const d = formatDisplayDate(r.date);
         const pillClass = r.status === 'Present'
           ? 'bg-[#edf8f2] text-[#07552F] border-[#bce8cf]'
-          : r.status === 'Leave' || r.status === 'Late'
-          ? 'bg-[#fffbeb] text-[#92600a] border-[#fde68a]'
-          : 'bg-[#fef2f2] text-[#b42323] border-[#fecaca]';
+          : r.status === 'Absent'
+          ? 'bg-[#fef2f2] text-[#b42323] border-[#fecaca]'
+          : 'bg-[#f1f5f9] text-[#64748b] border-[#e2e8f0]';
         return `<tr><td style="padding:6px;border-bottom:1px solid #f1f5f9;">${mgmtEsc(d)}</td><td style="padding:6px;border-bottom:1px solid #f1f5f9;"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${pillClass}">${mgmtEsc(r.status)}</span></td></tr>`;
       }).join('');
       const el = document.getElementById('modal-attendance-history');
@@ -2523,9 +2523,9 @@ const router = {
         content.innerHTML = `
           <header class="app-page-heading"><span>MY ACTIVITY</span><h1>Attendance</h1><p>${attendance.attendanceRate ?? 0}% attendance rate</p></header>
           <div class="app-summary-grid">
-            ${[['Total sessions', attendance.totalSessions], ['Present', attendance.presentCount], ['Leave / Late', (attendance.leaveCount ?? 0) + (attendance.lateCount ?? 0)]].map(([label, value]) => `<div class="app-summary-card"><strong>${value ?? 0}</strong><span>${label}</span></div>`).join('')}
+            ${[['Total sessions', attendance.totalSessions], ['Present', attendance.presentCount]].map(([label, value]) => `<div class="app-summary-card"><strong>${value ?? 0}</strong><span>${label}</span></div>`).join('')}
           </div>
-          <section class="app-profile-group"><h3>Recent sessions</h3>${recent.length ? recent.map((record) => `<div class="app-profile-row"><span class="app-profile-row-icon"><i class="fa-solid fa-calendar-check"></i></span><div><strong>${mgmtEsc(formatDisplayDate(record.date))}</strong><small>${mgmtEsc(record.sport || response.profile?.sport || '')}</small></div><span class="app-status-pill ${record.status === 'Present' ? 'is-present' : (record.status === 'Leave' || record.status === 'Late') ? 'is-late' : 'is-absent'}">${mgmtEsc(record.status)}</span></div>`).join('') : '<p class="app-empty-state">No attendance sessions recorded yet.</p>'}</section>
+          <section class="app-profile-group"><h3>Recent sessions</h3>${recent.length ? recent.map((record) => `<div class="app-profile-row"><span class="app-profile-row-icon"><i class="fa-solid fa-calendar-check"></i></span><div><strong>${mgmtEsc(formatDisplayDate(record.date))}</strong><small>${mgmtEsc(record.sport || response.profile?.sport || '')}</small></div>          <span class="app-status-pill ${record.status === 'Present' ? 'is-present' : 'is-absent'}">${mgmtEsc(record.status)}</span></div>`).join('') : '<p class="app-empty-state">No attendance sessions recorded yet.</p>'}</section>
         `;
       } else {
         content.innerHTML = `
@@ -3722,10 +3722,6 @@ const router = {
                   <span class="text-sportsGreen-700 font-semibold">Present</span>
                   <div class="text-lg font-black text-sportsGreen-700 mt-0.5">${stats.presentCount}</div>
                 </div>
-                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
-                  <span class="text-amber-700 font-semibold">Late</span>
-                  <div class="text-lg font-black text-amber-700 mt-0.5">${stats.lateCount}</div>
-                </div>
                 <div class="p-2.5 rounded-xl bg-red-50 border border-red-200">
                   <span class="text-sportsRed-700 font-semibold">Absent</span>
                   <div class="text-lg font-black text-sportsRed-700 mt-0.5">${stats.absentCount}</div>
@@ -3742,7 +3738,7 @@ const router = {
                       <span class="text-[10px] text-slate-500 ml-1.5 font-medium">${att.sport || profile.sport}</span>
                     </div>
                     <span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${
-                      att.status === 'Present' ? 'badge-present' : att.status === 'Late' ? 'badge-late' : 'badge-absent'
+                      att.status === 'Present' ? 'badge-present' : 'badge-absent'
                     }">
                       ${att.status}
                     </span>
@@ -4004,14 +4000,13 @@ const coach = {
                       <td class="py-3.5 px-4">
                         <div class="flex items-center gap-2">
                           <span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${
-                            status === 'Present' ? 'badge-present' : (status === 'Leave' || status === 'Late') ? 'badge-late' : status === 'Absent' ? 'badge-absent' : 'bg-slate-100 text-slate-600'
+                            status === 'Present' ? 'badge-present' : status === 'Absent' ? 'badge-absent' : 'bg-slate-100 text-slate-600'
                           }">
                             ${status}
                           </span>
                           <div class="inline-flex gap-1">
                             <button onclick="window.coach.markAttendance('${jsStrEsc(s._id || s.id)}', 'Present')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-green-50 text-sportsGreen-700 hover:bg-sportsGreen-600 hover:text-white border border-green-200 transition cursor-pointer">P</button>
                             <button onclick="window.coach.markAttendance('${jsStrEsc(s._id || s.id)}', 'Absent')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-50 text-sportsRed-700 hover:bg-sportsRed-600 hover:text-white border border-red-200 transition cursor-pointer">A</button>
-                            <button onclick="window.coach.markAttendance('${jsStrEsc(s._id || s.id)}', 'Leave')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white border border-amber-200 transition cursor-pointer">L</button>
                           </div>
                         </div>
                       </td>
@@ -4077,7 +4072,7 @@ const coach = {
                       <td class="py-3 px-4 text-slate-700 font-medium">${r.sport || r.targetUserId?.sport || 'General'}</td>
                       <td class="py-3 px-4">
                         <span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${
-                          r.status === 'Present' ? 'badge-present' : (r.status === 'Leave' || r.status === 'Late') ? 'badge-late' : 'badge-absent'
+                          r.status === 'Present' ? 'badge-present' : r.status === 'Absent' ? 'badge-absent' : 'bg-slate-100 text-slate-600'
                         }">
                           ${r.status}
                         </span>
@@ -4451,7 +4446,7 @@ const headCoach = {
 
             <div class="flex items-center gap-3 self-end sm:self-auto">
               <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
-                status === 'Present' ? 'badge-present' : status === 'Late' ? 'badge-late' : status === 'Absent' ? 'badge-absent' : 'bg-slate-100 text-slate-600'
+                status === 'Present' ? 'badge-present' : status === 'Absent' ? 'badge-absent' : 'bg-slate-100 text-slate-600'
               }">
                 ${status}
               </span>
@@ -4511,7 +4506,7 @@ const headCoach = {
                       <td class="py-3 px-4 text-slate-700 font-medium">${r.sport || r.targetUserId?.sport || 'General'}</td>
                       <td class="py-3 px-4">
                         <span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${
-                          r.status === 'Present' ? 'badge-present' : (r.status === 'Leave' || r.status === 'Late') ? 'badge-late' : 'badge-absent'
+                          r.status === 'Present' ? 'badge-present' : r.status === 'Absent' ? 'badge-absent' : 'bg-slate-100 text-slate-600'
                         }">
                           ${r.status}
                         </span>
@@ -4568,7 +4563,7 @@ const headCoach = {
                       <td class="py-3 px-4 text-slate-700 font-medium">${r.sport || r.targetUserId?.sport || 'General'}</td>
                       <td class="py-3 px-4">
                         <span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${
-                          r.status === 'Present' ? 'badge-present' : (r.status === 'Leave' || r.status === 'Late') ? 'badge-late' : 'badge-absent'
+                          r.status === 'Present' ? 'badge-present' : r.status === 'Absent' ? 'badge-absent' : 'bg-slate-100 text-slate-600'
                         }">
                           ${r.status}
                         </span>
@@ -5056,7 +5051,6 @@ const admin = {
                       <div class="inline-flex gap-1.5">
                         <button onclick="window.admin.quickMarkAttendance('${role}', '${jsStrEsc(u._id || u.id)}', '${date}', 'Present', '${jsStrEsc(u.sport)}')" class="px-2.5 py-1 rounded text-[11px] font-bold bg-green-50 text-sportsGreen-700 hover:bg-sportsGreen-600 hover:text-white border border-green-200 transition cursor-pointer">P</button>
                         <button onclick="window.admin.quickMarkAttendance('${role}', '${jsStrEsc(u._id || u.id)}', '${date}', 'Absent', '${jsStrEsc(u.sport)}')" class="px-2.5 py-1 rounded text-[11px] font-bold bg-red-50 text-sportsRed-700 hover:bg-sportsRed-600 hover:text-white border border-red-200 transition cursor-pointer">A</button>
-                        <button onclick="window.admin.quickMarkAttendance('${role}', '${jsStrEsc(u._id || u.id)}', '${date}', 'Leave', '${jsStrEsc(u.sport)}')" class="px-2.5 py-1 rounded text-[11px] font-bold bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white border border-amber-200 transition cursor-pointer">L</button>
                       </div>
                     </td>
                   </tr>
@@ -5475,8 +5469,7 @@ function mgmtStudentId(s) {
 }
 function mgmtPill(status) {
   const map = {
-    Present: 'mg-pill-present', Paid: 'mg-pill-paid', Absent: 'mg-pill-absent',
-    Leave: 'mg-pill-late', Late: 'mg-pill-late', 'Partially Paid': 'mg-pill-partial', Pending: 'mg-pill-pending'
+    Present: 'mg-pill-present', Paid: 'mg-pill-paid', Absent: 'mg-pill-absent', 'Partially Paid': 'mg-pill-partial', Pending: 'mg-pill-pending'
   };
   return `<span class="mg-pill ${map[status] || 'mg-pill-unmarked'}">${mgmtEsc(status)}</span>`;
 }
@@ -5735,7 +5728,7 @@ const mgmt = {
 
   // ---------------- Attendance ----------------
   // Sport + Batch + Date marking: automatically loads active students for the
-  // selected sport & batch, supports Present / Absent / Leave, prevents duplicate
+  // selected sport & batch, supports Present / Absent, prevents duplicate
   // records, displays dates as DD-MM-YYYY, and renders full history & reports.
   _attBatchChoicesForSport(sport, schGroups) {
     const groups = schGroups || mgmtState.att._allGroups || TRAINING_GROUP_FALLBACK;
@@ -5860,7 +5853,7 @@ const mgmt = {
         <div class="tg-page-head">
           <div>
             <h1 class="tg-page-title">Mark Attendance</h1>
-            <p class="tg-page-sub">Select a sport, batch, and date to load active students and mark Present, Absent, or Leave.</p>
+            <p class="tg-page-sub">Select a sport, batch, and date to load active students and mark Present or Absent.</p>
           </div>
           ${state.user?.role === 'admin' ? `<button type="button" class="mg-btn mg-btn-outline" onclick="window.router.navigateApp('feature','schedules')"><i class="fa-solid fa-calendar-days mr-1.5"></i> Configure schedules</button>` : ''}
         </div>
@@ -5928,7 +5921,6 @@ const mgmt = {
           <span class="att-legend">
             <span><span class="att-badge att-badge-present">P</span>Present</span>
             <span><span class="att-badge att-badge-absent">A</span>Absent</span>
-            <span><span class="att-badge att-badge-leave">L</span>Leave</span>
             <span><span class="att-none">–</span> Not marked</span>
           </span>
         </div>
@@ -6096,14 +6088,13 @@ const mgmt = {
     const att = mgmtState.att;
     const present = att.students.filter((s) => att.marks[mgmtStudentId(s)] === 'Present').length;
     const absent = att.students.filter((s) => att.marks[mgmtStudentId(s)] === 'Absent').length;
-    const leave = att.students.filter((s) => att.marks[mgmtStudentId(s)] === 'Leave').length;
-    return { total: att.students.length, present, absent, leave, unmarked: att.students.length - present - absent - leave };
+    return { total: att.students.length, present, absent, unmarked: att.students.length - present - absent };
   },
 
   _updateAttSummary() {
     const c = this._attCounts();
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-    set('att-sum-total', c.total); set('att-sum-present', c.present); set('att-sum-absent', c.absent); set('att-sum-leave', c.leave); set('att-sum-unmarked', c.unmarked);
+    set('att-sum-total', c.total); set('att-sum-present', c.present); set('att-sum-absent', c.absent); set('att-sum-unmarked', c.unmarked);
   },
 
   attListHtml() {
@@ -6133,7 +6124,6 @@ const mgmt = {
             <div class="mg-actions mg-att-actions">
               <button type="button" class="mg-mark-btn ${status === 'Present' ? 'is-present' : ''}" data-mark="Present" onclick="window.mgmt.setMark('${jsStrEsc(id)}','Present')">Present</button>
               <button type="button" class="mg-mark-btn ${status === 'Absent' ? 'is-absent' : ''}" data-mark="Absent" onclick="window.mgmt.setMark('${jsStrEsc(id)}','Absent')">Absent</button>
-              <button type="button" class="mg-mark-btn ${status === 'Leave' ? 'is-leave' : ''}" data-mark="Leave" onclick="window.mgmt.setMark('${jsStrEsc(id)}','Leave')">Leave</button>
             </div>
           </td>
         </tr>`;
@@ -6154,7 +6144,6 @@ const mgmt = {
         <span class="att-summary-chip">Total students: <strong id="att-sum-total">${counts.total}</strong></span>
         <span class="att-summary-chip is-present">Present: <strong id="att-sum-present">${counts.present}</strong></span>
         <span class="att-summary-chip is-absent">Absent: <strong id="att-sum-absent">${counts.absent}</strong></span>
-        <span class="att-summary-chip is-leave">Leave: <strong id="att-sum-leave">${counts.leave}</strong></span>
         <span class="att-summary-chip">Unmarked: <strong id="att-sum-unmarked">${counts.unmarked}</strong></span>
       </div>
       <div class="mg-table-wrap">
@@ -6174,7 +6163,6 @@ const mgmt = {
       row.querySelectorAll('[data-mark]').forEach((btn) => {
         btn.classList.toggle('is-present', btn.dataset.mark === 'Present' && status === 'Present');
         btn.classList.toggle('is-absent', btn.dataset.mark === 'Absent' && status === 'Absent');
-        btn.classList.toggle('is-leave', btn.dataset.mark === 'Leave' && status === 'Leave');
       });
     }
     this._updateAttSummary();
@@ -6203,7 +6191,7 @@ const mgmt = {
       .map((s) => ({ studentId: mgmtStudentId(s), status: att.marks[mgmtStudentId(s)] }));
 
     if (!records.length) {
-      ui.toast('Mark at least one student (Present, Absent, or Leave) before saving.', 'error');
+      ui.toast('Mark at least one student (Present or Absent) before saving.', 'error');
       return;
     }
     if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving…'; }
@@ -6276,25 +6264,19 @@ const mgmt = {
       }).join('');
       let presentCount = 0;
       let absentCount = 0;
-      let leaveCount = 0;
-      let lateCount = 0;
       const matrixRows = students.map((student) => {
         const id = mgmtStudentId(student);
         let p = 0;
         let a = 0;
-        let l = 0;
-        let lt = 0;
         const values = days.map((d) => {
           const status = byStudentDay[`${id}|${String(d).padStart(2, '0')}`];
           if (status === 'Present') { presentCount += 1; p += 1; return 'P'; }
           if (status === 'Absent') { absentCount += 1; a += 1; return 'A'; }
-          if (status === 'Leave') { leaveCount += 1; l += 1; return 'L'; }
-          if (status === 'Late') { lateCount += 1; lt += 1; return 'Lt'; }
           return '–';
         });
-        const totalMarked = p + a + l + lt;
-        const pct = totalMarked ? Math.round(((p + lt * 0.5) / totalMarked) * 100) : 0;
-        return { name: student.name || '', values, p, a, l, pct };
+        const totalMarked = p + a;
+        const pct = totalMarked ? Math.round((p / totalMarked) * 100) : 0;
+        return { name: student.name || '', values, p, pct };
       });
       att.matrixExport = {
         group: scopeLabel,
@@ -6306,20 +6288,18 @@ const mgmt = {
       const cellBadge = (value) => {
         if (value === 'P') return '<span class="att-badge att-badge-present" title="Present">P</span>';
         if (value === 'A') return '<span class="att-badge att-badge-absent" title="Absent">A</span>';
-        if (value === 'L') return '<span class="att-badge att-badge-leave" title="Leave">L</span>';
-        if (value === 'Lt') return '<span class="att-badge att-badge-late" title="Late">Lt</span>';
         return '<span class="att-none" title="Not marked">–</span>';
       };
       const rows = matrixRows.map((row) =>
-        `<tr><td><div class="mg-name">${mgmtEsc(row.name)}</div></td>${row.values.map((value) => `<td>${cellBadge(value)}</td>`).join('')}<td><strong>${row.p}</strong></td><td><strong>${row.a}</strong></td><td><strong>${row.l}</strong></td><td><strong>${row.pct}%</strong></td></tr>`
+        `<tr><td><div class="mg-name">${mgmtEsc(row.name)}</div></td>${row.values.map((value) => `<td>${cellBadge(value)}</td>`).join('')}<td><strong>${row.p}</strong></td><td><strong>${row.a}</strong></td><td><strong>${row.pct}%</strong></td></tr>`
       ).join('');
-      const markedCount = presentCount + absentCount + leaveCount + lateCount;
-      const percentage = markedCount ? Math.round(((presentCount + lateCount * 0.5) / markedCount) * 100) : 0;
-      if (infoEl) infoEl.textContent = `${monthName} ${year} · Present ${presentCount} · Absent ${absentCount} · Leave ${leaveCount} · Attendance ${percentage}%`;
+      const markedCount = presentCount + absentCount;
+      const percentage = markedCount ? Math.round((presentCount / markedCount) * 100) : 0;
+      if (infoEl) infoEl.textContent = `${monthName} ${year} · Present ${presentCount} · Absent ${absentCount} · Attendance ${percentage}%`;
       container.innerHTML = `
         <div class="att-table-wrap">
           <table class="mg-table att-matrix">
-            <thead><tr><th>Student Name</th>${headCells}<th title="Total Present">P</th><th title="Total Absent">A</th><th title="Total Leave">L</th><th title="Attendance %">%</th></tr></thead>
+            <thead><tr><th>Student Name</th>${headCells}<th title="Total Present">P</th><th title="Total Absent">A</th><th title="Attendance %">%</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>`;
@@ -6339,8 +6319,8 @@ const mgmt = {
       [csvCell('Sport / Group'), csvCell(matrix.group)].join(','),
       [csvCell('Month'), csvCell(`${matrix.monthName} ${matrix.year}`)].join(','),
       '',
-      [ 'Student Name', ...matrix.days.map((day) => String(day).padStart(2, '0')), 'Present', 'Absent', 'Leave', 'Attendance %' ],
-      ...matrix.students.map((student) => [student.name, ...student.values, student.p, student.a, student.l, `${student.pct}%`])
+      [ 'Student Name', ...matrix.days.map((day) => String(day).padStart(2, '0')), 'Present', 'Absent', 'Attendance %' ],
+      ...matrix.students.map((student) => [student.name, ...student.values, student.p, student.a, `${student.pct}%`])
     ].map((row) => Array.isArray(row) ? row.map(csvCell).join(',') : row);
     const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -6367,7 +6347,7 @@ const mgmt = {
     }
     const headers = matrix.days.map((day) => `<th>${String(day).padStart(2, '0')}</th>`).join('');
     const rows = matrix.students.map((student) =>
-      `<tr><th scope="row">${mgmtEsc(student.name)}</th>${student.values.map((value) => `<td>${value}</td>`).join('')}<td>${student.p}</td><td>${student.a}</td><td>${student.l}</td><td>${student.pct}%</td></tr>`
+      `<tr><th scope="row">${mgmtEsc(student.name)}</th>${student.values.map((value) => `<td>${value}</td>`).join('')}<td>${student.p}</td><td>${student.a}</td><td>${student.pct}%</td></tr>`
     ).join('');
     printWindow.document.open();
     printWindow.document.write(`<!doctype html>
@@ -6385,8 +6365,8 @@ const mgmt = {
         @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
       </style></head><body>
       <h1>${mgmtEsc(matrix.group)} — Attendance</h1>
-      <p>${mgmtEsc(matrix.monthName)} ${matrix.year} · P = Present · A = Absent · L = Leave · – = not marked</p>
-      <table><thead><tr><th>Student Name</th>${headers}<th>P</th><th>A</th><th>L</th><th>%</th></tr></thead><tbody>${rows}</tbody></table>
+      <p>${mgmtEsc(matrix.monthName)} ${matrix.year} · P = Present · A = Absent · – = not marked</p>
+      <table><thead><tr><th>Student Name</th>${headers}<th>P</th><th>A</th><th>%</th></tr></thead><tbody>${rows}</tbody></table>
       <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),150));</script>
       </body></html>`);
     printWindow.document.close();

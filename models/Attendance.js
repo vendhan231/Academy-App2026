@@ -32,7 +32,7 @@ const AttendanceSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['Present', 'Absent', 'Leave', 'Late'],
+    enum: ['Present', 'Absent'],
     default: 'Present',
     required: true
   },

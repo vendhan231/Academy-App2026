@@ -623,7 +623,7 @@ export async function seedInitialData() {
       for (const d of dates) {
         // Coaches attendance
         for (const coach of coaches) {
-          const statuses = ['Present', 'Present', 'Present', 'Late', 'Present'];
+          const statuses = ['Present', 'Present', 'Present', 'Present', 'Absent'];
           const st = statuses[Math.floor(Math.random() * statuses.length)];
           await Attendance.create({
             targetUserId: coach._id,
@@ -637,7 +637,7 @@ export async function seedInitialData() {
 
         // Students attendance
         for (const st of students) {
-          const statuses = ['Present', 'Present', 'Late', 'Present', 'Absent'];
+          const statuses = ['Present', 'Present', 'Present', 'Absent', 'Absent'];
           const s = statuses[Math.floor(Math.random() * statuses.length)];
           await Attendance.create({
             targetUserId: st._id,
@@ -1586,8 +1586,8 @@ app.post('/api/attendance/student', authenticate, authorize(['admin', 'head_coac
       return res.status(400).json({ success: false, message: `${student.name} is not enrolled in the selected sport or training group.` });
     }
 
-    if (!['Present', 'Absent', 'Leave'].includes(status)) {
-      return res.status(400).json({ success: false, message: 'Student attendance status must be Present, Absent, or Leave.' });
+    if (!['Present', 'Absent'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Student attendance status must be Present or Absent.' });
     }
 
     const assignedSport = canonicalSport(sport || matchedEnrollment.sport || student.sport || 'General');
@@ -1692,8 +1692,8 @@ app.post('/api/attendance/coach', authenticate, authorize(['admin', 'head_coach'
       return res.status(404).json({ success: false, message: 'Target user is not a valid registered coach.' });
     }
 
-    if (!['Present', 'Absent', 'Leave'].includes(status)) {
-      return res.status(400).json({ success: false, message: 'Status must be Present, Absent, or Leave.' });
+    if (!['Present', 'Absent'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Status must be Present or Absent.' });
     }
 
     // Upsert by coach + date (unique index): one record per coach per day,
@@ -1748,8 +1748,8 @@ app.post('/api/attendance/coach/bulk', authenticate, authorize(['admin', 'head_c
     for (const entry of entries) {
       const target = entry.coachId || entry.targetUserId || entry.coachUsername;
       const status = entry.status;
-      if (!target || !['Present', 'Absent', 'Leave'].includes(status)) {
-        return res.status(400).json({ success: false, message: 'Each record needs a coachId and a status of Present, Absent, or Leave.' });
+      if (!target || !['Present', 'Absent'].includes(status)) {
+        return res.status(400).json({ success: false, message: 'Each record needs a coachId and a status of Present or Absent.' });
       }
       let coach = await User.findById(target);
       if (!coach) coach = await User.findOne({ username: target });
@@ -1913,8 +1913,8 @@ app.post('/api/attendance/bulk', authenticate, authorize(['admin', 'head_coach',
     for (const entry of entries) {
       const target = entry.studentId || entry.targetUserId || entry.studentUsername;
       const status = entry.status;
-      if (!target || !['Present', 'Absent', 'Leave'].includes(status)) {
-        return res.status(400).json({ success: false, message: 'Each record needs a studentId and a status of Present, Absent, or Leave.' });
+      if (!target || !['Present', 'Absent'].includes(status)) {
+        return res.status(400).json({ success: false, message: 'Each record needs a studentId and a status of Present or Absent.' });
       }
       let student = await User.findById(target);
       if (!student) student = await User.findOne({ username: target });
@@ -2512,15 +2512,13 @@ app.get('/api/student/me', authenticate, authorize(['student']), async (req, res
 
     // Fetch student's attendance records to calculate stats
     const attendances = await Attendance.find({ targetUserId: student._id });
-    const markedAttendances = attendances.filter((a) => ['Present', 'Absent', 'Leave', 'Late'].includes(a.status));
+    const markedAttendances = attendances.filter((a) => ['Present', 'Absent'].includes(a.status));
     const totalSessions = markedAttendances.length;
     const presentCount = markedAttendances.filter((a) => a.status === 'Present').length;
-    const lateCount = markedAttendances.filter((a) => a.status === 'Late').length;
-    const leaveCount = markedAttendances.filter((a) => a.status === 'Leave').length;
     const absentCount = markedAttendances.filter((a) => a.status === 'Absent').length;
 
     const attendanceRate = totalSessions > 0
-      ? Math.round(((presentCount + lateCount * 0.5) / totalSessions) * 100)
+      ? Math.round((presentCount / totalSessions) * 100)
       : 100;
 
     return res.json({
