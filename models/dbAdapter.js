@@ -9,13 +9,23 @@ const __dirname = path.dirname(__filename);
 const DATA_DIR = path.join(__dirname, '../data');
 const DB_FILE = path.join(DATA_DIR, 'database.json');
 
-// Ensure data directory exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
+// Production mode: MongoDB Atlas is the source of truth. The local JSON
+// persistence engine is used ONLY in local development (no VERCEL/NODE_ENV=production).
+export const IS_PRODUCTION_MODE =
+  process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
 
 let isMongoConnected = false;
 let _mongooseErrorHandlerAttached = false;
+let _mongooseConnection = null;
+
+let localStore = {
+  users: [],
+  attendances: [],
+  payments: [],
+  academyInfo: null,
+  archiveStudents: [],
+  trainingSchedules: []
+};
 
 // Surface mongoose connection errors through the returned boolean instead of
 // letting an unhandled 'error' event crash the serverless function.
@@ -28,16 +38,7 @@ function attachMongooseErrorHandler() {
   });
 }
 
-let localStore = {
-  users: [],
-  attendances: [],
-  payments: [],
-  academyInfo: null,
-  archiveStudents: [],
-  trainingSchedules: []
-};
-
-// Load or save local storage
+// Load the local JSON persistence engine (local development only).
 function loadLocalStore() {
   try {
     if (fs.existsSync(DB_FILE)) {
@@ -58,7 +59,10 @@ function loadLocalStore() {
   }
 }
 
+// Persist the local JSON persistence engine (local development only).
+// Never writes to the deployment filesystem in production.
 function persistLocalStore() {
+  if (IS_PRODUCTION_MODE) return;
   try {
     fs.writeFileSync(DB_FILE, JSON.stringify(localStore, null, 2), 'utf-8');
   } catch (err) {
@@ -66,25 +70,57 @@ function persistLocalStore() {
   }
 }
 
-loadLocalStore();
+// Initialize the local JSON persistence engine only in local development.
+// Vercel's deployment filesystem is read-only: do not mkdir/write to
+// /var/task/data or any other deployment directory in production.
+if (!IS_PRODUCTION_MODE) {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  loadLocalStore();
+}
 
-export async function connectDB(mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/sports_academy') {
+export async function connectDB(mongoUri = process.env.MONGODB_URI) {
   attachMongooseErrorHandler();
+
+  // Reuse an existing mongoose connection across serverless invocations and
+  // prevent duplicate connection initialization.
+  if (_mongooseConnection && _mongooseConnection.readyState === 1) {
+    isMongoConnected = true;
+    return true;
+  }
+
+  // Production must always provide MONGODB_URI; we never default to localhost.
+  if (!mongoUri) {
+    isMongoConnected = false;
+    if (IS_PRODUCTION_MODE) {
+      throw new Error('MONGODB_URI is not configured. Production requires MongoDB Atlas.');
+    }
+    console.log('[Database] No MONGODB_URI configured. Using embedded JSON persistence engine (local development only).');
+    return false;
+  }
+
   try {
     mongoose.set('strictQuery', false);
     await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 3000,
-      connectTimeoutMS: 3000,
-      socketTimeoutMS: 3000,
-      family: 4
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 5000,
+      socketTimeoutMS: 5000,
+      family: 4,
+      autoIndex: false
     });
+    _mongooseConnection = mongoose.connection;
     isMongoConnected = true;
-    console.log(`[MongoDB] Connected successfully to: ${mongoose.connection.host}`);
+    console.log('[MongoDB] Connected to production database.');
+    return true;
   } catch (err) {
     isMongoConnected = false;
-    console.log(`[Database] MongoDB not reachable (${err.message}). Using resilient embedded JSON persistence engine.`);
+    _mongooseConnection = null;
+    // Log a diagnostic without exposing credentials.
+    console.error('[Database] MongoDB connection failed:', err.message);
+    if (IS_PRODUCTION_MODE) throw err;
+    return false;
   }
-  return isMongoConnected;
 }
 
 export function getIsMongoConnected() {

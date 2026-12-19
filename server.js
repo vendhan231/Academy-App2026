@@ -8,7 +8,7 @@ import dotenv from 'dotenv';
 import fs from 'fs';
 import fetch from 'node-fetch';
 
-import { connectDB, getLocalStore, persistLocalStore } from './models/dbAdapter.js';
+import { connectDB, getIsMongoConnected, IS_PRODUCTION_MODE, getLocalStore, persistLocalStore } from './models/dbAdapter.js';
 import User from './models/User.js';
 import Attendance from './models/Attendance.js';
 import Payment from './models/Payment.js';
@@ -87,6 +87,24 @@ export const authorize = (allowedRoles) => {
     }
     next();
   };
+};
+
+// Middleware: ensure MongoDB is connected before any /api/* route operates.
+// In production this prevents authentication/data operations from succeeding
+// against a local JSON fallback when MongoDB Atlas is unreachable.
+// /api/health is exempt so it can report database status.
+export const requireDatabase = (req, res, next) => {
+  // /api/health must always work so it can report database status.
+  if (req.path === '/api/health' || req.path === '/health' || req.originalUrl === '/api/health') {
+    return next();
+  }
+  if (IS_PRODUCTION_MODE && !getIsMongoConnected()) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database unavailable. MongoDB Atlas is not connected. Please try again later.'
+    });
+  }
+  next();
 };
 
 // -------------------------------------------------------------
@@ -647,9 +665,22 @@ export async function seedInitialData() {
 // API Endpoints
 // -------------------------------------------------------------
 
+// Guard all /api/* routes (except /api/health) so no data/auth operation
+// runs without a live MongoDB connection in production.
+app.use('/api', requireDatabase);
+
 // 1. POST /api/login: Authenticate and return JWT token + user profile
 app.post('/api/login', async (req, res) => {
   try {
+    // In production, refuse login outright if MongoDB Atlas is not connected.
+    // Never authenticate against a local JSON fallback when the DB is down.
+    if (IS_PRODUCTION_MODE && !getIsMongoConnected()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database unavailable. MongoDB Atlas is not connected. Please try again later.'
+      });
+    }
+
     const { username, password } = req.body;
 
     if (!username || !password) {
@@ -2920,12 +2951,17 @@ app.post('/api/notifications/aisensy/webhook', express.raw({ type: 'application/
   }
 });
 
-// Public health check
+// Public health check: reports application availability independently of
+// database connectivity, plus the current MongoDB connection status.
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    service: 'Vendhan Sports Academy API Server (6 Core Disciplines & Dual Fee Engine)'
+    service: 'Vendhan Sports Academy API Server (6 Core Disciplines & Dual Fee Engine)',
+    database: {
+      connected: getIsMongoConnected(),
+      mode: IS_PRODUCTION_MODE ? 'production (MongoDB Atlas)' : 'local development'
+    }
   });
 });
 
