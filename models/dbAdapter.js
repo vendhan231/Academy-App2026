@@ -15,6 +15,19 @@ if (!fs.existsSync(DATA_DIR)) {
 }
 
 let isMongoConnected = false;
+let _mongooseErrorHandlerAttached = false;
+
+// Surface mongoose connection errors through the returned boolean instead of
+// letting an unhandled 'error' event crash the serverless function.
+function attachMongooseErrorHandler() {
+  if (_mongooseErrorHandlerAttached) return;
+  _mongooseErrorHandlerAttached = true;
+  mongoose.connection.on('error', (err) => {
+    isMongoConnected = false;
+    console.error('[MongoDB] Connection error:', err.message);
+  });
+}
+
 let localStore = {
   users: [],
   attendances: [],
@@ -56,16 +69,20 @@ function persistLocalStore() {
 loadLocalStore();
 
 export async function connectDB(mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/sports_academy') {
+  attachMongooseErrorHandler();
   try {
     mongoose.set('strictQuery', false);
-    const conn = await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 2000
+    await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 3000,
+      connectTimeoutMS: 3000,
+      socketTimeoutMS: 3000,
+      family: 4
     });
     isMongoConnected = true;
-    console.log(`[MongoDB] Connected successfully to: ${conn.connection.host}`);
+    console.log(`[MongoDB] Connected successfully to: ${mongoose.connection.host}`);
   } catch (err) {
     isMongoConnected = false;
-    console.log(`[Database] MongoDB not reachable (${err.message}). Using resilient embedded JSON persistence engine at /data/database.json.`);
+    console.log(`[Database] MongoDB not reachable (${err.message}). Using resilient embedded JSON persistence engine.`);
   }
   return isMongoConnected;
 }

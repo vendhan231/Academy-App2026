@@ -151,14 +151,23 @@ const api = {
         headers
       });
 
-      const data = await response.json();
+      const text = await response.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = text;
+      }
 
       if (!response.ok) {
         if (response.status === 401 && state.token) {
           auth.logout(false);
           ui.toast('Session expired. Please sign in again.', 'error');
         }
-        throw new Error(data.message || `Request failed with status ${response.status}`);
+        const message = typeof data === 'string'
+          ? (data || `Request failed with status ${response.status}`)
+          : (data && data.message) || `Request failed with status ${response.status}`;
+        throw new Error(message);
       }
 
       return data;
