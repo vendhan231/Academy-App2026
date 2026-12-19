@@ -17,6 +17,7 @@ export const IS_PRODUCTION_MODE =
 let isMongoConnected = false;
 let _mongooseErrorHandlerAttached = false;
 let _mongooseConnection = null;
+let _connectingPromise = null;
 
 let localStore = {
   users: [],
@@ -83,44 +84,78 @@ if (!IS_PRODUCTION_MODE) {
 export async function connectDB(mongoUri = process.env.MONGODB_URI) {
   attachMongooseErrorHandler();
 
-  // Reuse an existing mongoose connection across serverless invocations and
-  // prevent duplicate connection initialization.
+  // If already connected, reuse the existing connection.
   if (_mongooseConnection && _mongooseConnection.readyState === 1) {
     isMongoConnected = true;
+    console.log('[MongoDB] Reusing existing connection. database:', _mongooseConnection.name);
     return true;
+  }
+
+  // If a connection is already in progress, wait for it to avoid duplicate
+  // mongoose.connect() calls from concurrent serverless requests.
+  if (_connectingPromise) {
+    try {
+      await _connectingPromise;
+    } catch {
+      // Connection failed; fall through to re-attempt below.
+    }
+    if (_mongooseConnection && _mongooseConnection.readyState === 1) {
+      isMongoConnected = true;
+      return true;
+    }
+    if (IS_PRODUCTION_MODE) {
+      isMongoConnected = false;
+      throw new Error('MongoDB connection failed. Previous connection attempt did not establish a connection.');
+    }
+    return false;
   }
 
   // Production must always provide MONGODB_URI; we never default to localhost.
   if (!mongoUri) {
     isMongoConnected = false;
     if (IS_PRODUCTION_MODE) {
-      throw new Error('MONGODB_URI is not configured. Production requires MongoDB Atlas.');
+      const err = new Error('MONGODB_URI is not configured. Production requires MongoDB Atlas.');
+      console.error('[Database]', err.message);
+      throw err;
     }
     console.log('[Database] No MONGODB_URI configured. Using embedded JSON persistence engine (local development only).');
     return false;
   }
 
-  try {
-    mongoose.set('strictQuery', false);
-    await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 5000,
-      connectTimeoutMS: 5000,
-      socketTimeoutMS: 5000,
-      family: 4,
-      autoIndex: false
-    });
-    _mongooseConnection = mongoose.connection;
-    isMongoConnected = true;
-    console.log('[MongoDB] Connected to production database.');
-    return true;
-  } catch (err) {
-    isMongoConnected = false;
-    _mongooseConnection = null;
-    // Log a diagnostic without exposing credentials.
-    console.error('[Database] MongoDB connection failed:', err.message);
-    if (IS_PRODUCTION_MODE) throw err;
-    return false;
-  }
+  // Safe diagnostics — never log the actual connection string or credentials.
+  console.log('[Database] MONGODB_URI present: true');
+  console.log('[Database] Mongoose readyState before connect:', mongoose.connection.readyState);
+  console.log('[Database] Connection attempt starting...');
+
+  // Cache the in-progress connection promise so concurrent requests share it.
+  _connectingPromise = (async () => {
+    try {
+      mongoose.set('strictQuery', false);
+      await mongoose.connect(mongoUri, {
+        serverSelectionTimeoutMS: 5000,
+        connectTimeoutMS: 5000,
+        socketTimeoutMS: 5000,
+        family: 4,
+        autoIndex: false
+      });
+      _mongooseConnection = mongoose.connection;
+      _connectingPromise = null;
+      isMongoConnected = true;
+      console.log('[MongoDB] Connected to production database.');
+      console.log('[MongoDB] Database name:', _mongooseConnection.name);
+      console.log('[MongoDB] Mongoose readyState:', _mongooseConnection.readyState);
+      return true;
+    } catch (err) {
+      isMongoConnected = false;
+      _mongooseConnection = null;
+      _connectingPromise = null;
+      console.error('[Database] MongoDB connection failed:', err.message);
+      if (IS_PRODUCTION_MODE) throw err;
+      return false;
+    }
+  })();
+
+  return _connectingPromise;
 }
 
 export function getIsMongoConnected() {
