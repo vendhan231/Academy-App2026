@@ -149,7 +149,25 @@ export async function connectDB(mongoUri = process.env.MONGODB_URI) {
       isMongoConnected = false;
       _mongooseConnection = null;
       _connectingPromise = null;
-      console.error('[Database] MongoDB connection failed:', err.message);
+      // Categorize the error for safe diagnostics (no credentials exposed).
+      const errMsg = err.message || String(err);
+      const errName = err.name || '';
+      const lower = errMsg.toLowerCase();
+      let category = 'other';
+      if (lower.includes('auth') || lower.includes('authentication') || errName === 'MongoAuthenticationError') {
+        category = 'auth';
+      } else if (lower.includes('connect timeout') || lower.includes('timed out') || lower.includes('timeout')) {
+        category = 'timeout';
+      } else if (lower.includes('dns') || lower.includes('enoent') || lower.includes('getaddrinfo')) {
+        category = 'dns';
+      } else if (lower.includes('tls') || lower.includes('ssl') || lower.includes('certificate')) {
+        category = 'tls';
+      } else if (lower.includes('network') || lower.includes('econnrefused') || lower.includes('ehostunreach')) {
+        category = 'network';
+      } else if (lower.includes('uri') || lower.includes('connection string') || lower.includes('invalid')) {
+        category = 'config';
+      }
+      console.error('[Database] MongoDB connection failed (category:', category, '):', errMsg);
       if (IS_PRODUCTION_MODE) throw err;
       return false;
     }

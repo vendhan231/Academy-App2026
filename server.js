@@ -93,10 +93,19 @@ export const authorize = (allowedRoles) => {
 // In production this prevents authentication/data operations from succeeding
 // against a local JSON fallback when MongoDB Atlas is unreachable.
 // /api/health is exempt so it can report database status.
-export const requireDatabase = (req, res, next) => {
+// If not connected, attempt a fresh connection before refusing (handles
+// transient cold-start failures and warm invocations after a prior failure).
+export const requireDatabase = async (req, res, next) => {
   // /api/health must always work so it can report database status.
   if (req.path === '/api/health' || req.path === '/health' || req.originalUrl === '/api/health') {
     return next();
+  }
+  if (IS_PRODUCTION_MODE && !getIsMongoConnected()) {
+    try {
+      await connectDB();
+    } catch (err) {
+      console.error('[Database] Connection attempt in route middleware failed:', err.message);
+    }
   }
   if (IS_PRODUCTION_MODE && !getIsMongoConnected()) {
     return res.status(503).json({
